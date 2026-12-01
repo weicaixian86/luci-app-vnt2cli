@@ -71,6 +71,7 @@ rm -f  /usr/lib/lua/luci/model/cbi/vnt2.lua \
        /usr/lib/lua/luci/model/cbi/vnt2_status.lua \
        /usr/lib/lua/luci/model/cbi/vnt2_runtime_log.lua
 rm -rf /usr/lib/lua/luci/view/vnt2
+rm -f  /usr/lib/lua/luci/i18n/vnt2cli.zh-cn.lmo
 rm -f  /usr/share/luci/menu.d/luci-app-vnt2cli.json
 rm -f  /usr/share/rpcd/acl.d/luci-app-vnt2cli.json
 rm -f  /usr/bin/vnt2_cli /usr/bin/vnt2_ctrl /usr/bin/vnt2_cli.upxbak /usr/bin/vnt2_ctrl.upxbak
@@ -132,6 +133,7 @@ rm -f  /usr/lib/lua/luci/model/cbi/vnt2.lua \
        /usr/lib/lua/luci/model/cbi/vnt2_status.lua \
        /usr/lib/lua/luci/model/cbi/vnt2_runtime_log.lua
 rm -rf /usr/lib/lua/luci/view/vnt2
+rm -f  /usr/lib/lua/luci/i18n/vnt2cli.zh-cn.lmo
 rm -f  /usr/share/luci/menu.d/luci-app-vnt2cli.json
 rm -f  /usr/share/rpcd/acl.d/luci-app-vnt2cli.json
 rm -f  /usr/bin/vnt2_cli /usr/bin/vnt2_ctrl /usr/bin/vnt2_cli.upxbak /usr/bin/vnt2_ctrl.upxbak

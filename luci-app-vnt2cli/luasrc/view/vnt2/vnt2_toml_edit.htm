@@ -4,6 +4,13 @@ local textutil = require "luci.model.vnt2_text"
 local toml_read_url = dsp.build_url("admin", "vpn", "vnt2", "toml_read")
 local toml_save_url = dsp.build_url("admin", "vpn", "vnt2", "toml_save")
 local rendered_text = tostring(self:cfgvalue(section) or "")
+local msg_loaded_runtime = translate("Loaded running configuration /tmp/vnt2cli.toml (the full configuration actually loaded by the client)")
+local msg_not_running_serialized = translate("Client is not running or the running configuration has not been generated yet; showing the serialized text of the current configuration")
+local msg_read_failed = translate("Failed to read configuration")
+local msg_empty_content = translate("Configuration content cannot be empty")
+local msg_saved = translate("Saved.")
+local msg_page_refresh = translate(" The page will refresh shortly to sync the form values...")
+local msg_save_failed = translate("Failed to save")
 %>
 
 <style type="text/css">
@@ -43,9 +50,9 @@ local rendered_text = tostring(self:cfgvalue(section) or "")
 
 <div>
 	<div class="vnt2-toml-toolbar">
-		<input class="cbi-button cbi-button-apply" type="button" onclick="vnt2TomlSave()" value="<%:保存配置%>" />
-		<input class="cbi-button" type="button" onclick="vnt2TomlReload()" value="<%:重新加载%>" />
-		<span class="vnt2-toml-note"><%:保存只更新文本中出现的键，未出现的键保持不变（删除参数请使用设置表单）；保存后写回插件配置并由后台重启客户端生效。重新加载读取运行中的 /tmp/vnt2cli.toml。%></span>
+		<input class="cbi-button cbi-button-apply" type="button" onclick="vnt2TomlSave()" value="<%:Save configuration%>" />
+		<input class="cbi-button" type="button" onclick="vnt2TomlReload()" value="<%:Reload%>" />
+		<span class="vnt2-toml-note"><%:Saving only updates the keys that appear in the text; keys that do not appear are left unchanged (use the settings form to delete parameters); after saving, the text is written back to the plugin configuration and takes effect when the client restarts in the background. Reload reads the running /tmp/vnt2cli.toml.%></span>
 	</div>
 	<!-- The textarea posts with the surrounding form; the model merges it into
 	     UCI before the form fields parse, but only when the dirty flag says
@@ -114,10 +121,10 @@ local rendered_text = tostring(self:cfgvalue(section) or "")
 				setBaseline(editor().value);
 				setDirty(false);
 				setMessage(data.source === "file"
-					? "已加载运行配置 /tmp/vnt2cli.toml（客户端实际加载的完整配置）"
-					: "客户端未运行或运行配置尚未生成，已显示当前配置的序列化文本", true);
+					? <%=string.format("%q", msg_loaded_runtime)%>
+					: <%=string.format("%q", msg_not_running_serialized)%>, true);
 			} else {
-				setMessage((data && data.error) || "读取配置失败", false);
+				setMessage((data && data.error) || <%=string.format("%q", msg_read_failed)%>, false);
 			}
 		});
 	}
@@ -127,14 +134,14 @@ local rendered_text = tostring(self:cfgvalue(section) or "")
 	window.vnt2TomlSave = function() {
 		var content = editor().value;
 		if (!/\S/.test(content)) {
-			setMessage("配置内容不能为空", false);
+			setMessage(<%=string.format("%q", msg_empty_content)%>, false);
 			return;
 		}
 		XHR.post(saveUrl, { content: content }, function(x, data) {
 		if (data && data.ok) {
 			setBaseline(content);
 			setDirty(false);
-				setMessage((data.hint || "已保存。") + " 页面即将刷新以同步表单取值…", true);
+				setMessage((data.hint || <%=string.format("%q", msg_saved)%>) + <%=string.format("%q", msg_page_refresh)%>, true);
 				// The rest of the form still holds the values rendered before
 				// this editor save. Reload so a later form submit cannot write
 				// those stale values back over the edited config.
@@ -142,7 +149,7 @@ local rendered_text = tostring(self:cfgvalue(section) or "")
 					window.location.reload();
 				}, 1500);
 			} else {
-				setMessage((data && data.error) || "保存失败", false);
+				setMessage((data && data.error) || <%=string.format("%q", msg_save_failed)%>, false);
 			}
 		});
 	};

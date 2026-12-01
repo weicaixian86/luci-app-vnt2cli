@@ -1,0 +1,901 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-cn\n"
+
+msgid "# VNT client config (same source as the settings form; saving writes it back to the plugin config and queues a restart)"
+msgstr "# VNT 客户端配置（与设置表单同源；保存后写回插件配置并排队重启生效）"
+
+msgid "# vnt2_cli config section not found; please reinstall this plugin"
+msgstr "# 未找到 vnt2_cli 配置节，请重新安装本插件"
+
+msgid "%1 auto download failed; falling back to the uploaded binary: %2"
+msgstr "%1 自动下载失败，已回退到已上传程序：%2"
+
+msgid "%s (line %d)"
+msgstr "%s（第 %d 行）"
+
+msgid "%s was cleared"
+msgstr "%s 已清空"
+
+msgid "%s(%d items)"
+msgstr "%s(%d 项)"
+
+msgid "(vnt2_ctrl unavailable)"
+msgstr "（vnt2_ctrl 不可用）"
+
+msgid ", cleared original %d items"
+msgstr "，清空原 %d 项"
+
+msgid ", keep the edited configuration value"
+msgstr "，保留编辑配置的值"
+
+msgid ", new value=%s"
+msgstr "，新值=%s"
+
+msgid ", using __values=%d"
+msgstr "，使用 __values=%d"
+
+msgid "/ target"
+msgstr " / 目标 "
+
+msgid ":"
+msgstr "："
+
+msgid "A mirror URL is required when a custom mirror source is selected"
+msgstr "选择自定义镜像源时必须填写镜像源地址"
+
+msgid "All download mirrors failed: repo=%1 tag=%2 strategy=%3 arch=%4 scope=%5"
+msgstr "所有下载镜像均失败：repo=%1 tag=%2 strategy=%3 arch=%4 scope=%5"
+
+msgid "All tunnel addresses must use the same port"
+msgstr "所有隧道地址必须使用相同端口"
+
+msgid "Allow as port mapping exit"
+msgstr "允许作为端口映射出口"
+
+msgid "Allow communication with IKEv2 clients"
+msgstr "允许与 IKEv2 客户端通信"
+
+msgid "Allow communication with WireGuard clients"
+msgstr "允许与 WireGuard 客户端通信"
+
+msgid "Allowed forwarding directions between VNT2 and LAN/WAN; unselected directions are not automatically allowed"
+msgstr "VNT2 与 LAN/WAN 之间允许的转发方向；未选择的方向不自动放行"
+
+msgid "Allowed punch methods for the specified target IP/subnet; each item is target,mode[,mode...]; modes are IPv4Tcp, IPv4Udp, IPv6Tcp, IPv6Udp"
+msgstr "指定目标 IP/网段允许的打洞方式，每项格式 目标,模式[,模式...]；模式为 IPv4Tcp、IPv4Udp、IPv6Tcp、IPv6Udp"
+
+msgid "Asset download completed: tool=%1 url=%2 mirror=%3 file=%4"
+msgstr "资源下载完成：工具=%1 地址=%2 mirror=%3 文件=%4"
+
+msgid "Asset download failed: tool=%1 mirror=%2 url=%3"
+msgstr "资源下载失败：工具=%1 mirror=%2 地址=%3"
+
+msgid "Asset download failed: tool=%1 rc=%2 received=%3 mirror=%4 url=%5"
+msgstr "资源下载失败：工具=%1 返回码=%2 已接收=%3 mirror=%4 地址=%5"
+
+msgid "Asset download failed: tool=%1 url=%2"
+msgstr "资源下载失败：工具=%1 地址=%2"
+
+msgid "Asset is still invalid after retry: %1"
+msgstr "重试后资源仍然无效：%1"
+
+msgid "At most one IPv4 and one IPv6 address, both must use the same port; mutually exclusive with the legacy tunnel port"
+msgstr "IPv4 与 IPv6 各最多一个且必须使用相同端口；与旧版隧道端口互斥"
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Auto refresh"
+msgstr "自动刷新"
+
+msgid "Automatically fetch and apply outbound subnets reported by other online nodes"
+msgstr "自动获取并应用其他在线节点上报的出口子网"
+
+msgid "Automatically sync outbound subnets"
+msgstr "自动同步出口子网"
+
+msgid "Basic Settings"
+msgstr "基本设置"
+
+msgid "Below target: local"
+msgstr "低于目标：本地 "
+
+msgid "Binaries downloaded or manually uploaded are compressed with UPX before installation into /usr/bin, significantly saving router storage (disabled by default; keep it off if problems occur on older kernels)"
+msgstr "下载与手动上传的二进制程序在装入 /usr/bin 前使用 UPX 压缩，显著节省路由器存储空间（默认关闭；部分老旧内核如遇到问题可保持关闭）"
+
+msgid "Binaries installed: cli=%1 ctrl=%2 mirror=%3 url=%4"
+msgstr "程序安装完成：cli=%1 ctrl=%2 mirror=%3 地址=%4"
+
+msgid "Binary not found after install: %1"
+msgstr "安装后未找到程序：%1"
+
+msgid "Bundle binaries are not valid ELF files"
+msgstr "压缩包中的程序不是有效的 ELF 文件"
+
+msgid "Bundle binaries are not valid ELF files: mirror=%1"
+msgstr "压缩包中的程序不是有效的 ELF 文件：mirror=%1"
+
+msgid "Bundle is missing vnt2_cli"
+msgstr "压缩包中缺少 vnt2_cli"
+
+msgid "Bundle is missing vnt2_cli: mirror=%1"
+msgstr "压缩包中缺少 vnt2_cli：mirror=%1"
+
+msgid "Bundle is missing vnt2_ctrl: mirror=%1"
+msgstr "压缩包中缺少 vnt2_ctrl：mirror=%1"
+
+msgid "CPU / Memory"
+msgstr "CPU / 内存"
+
+msgid "Cached asset is invalid; removed it and downloading again: %1"
+msgstr "缓存资源无效，已删除并重新下载：%1"
+
+msgid "Certificate Verification Mode"
+msgstr "证书校验模式"
+
+msgid "Certificate verification mode only supports skip, standard or finger:fingerprint"
+msgstr "证书验证模式仅支持 skip、standard 或 finger:指纹"
+
+msgid "Checking the %1 release list: %2"
+msgstr "正在检查 %1 的 Releases 列表：%2"
+
+msgid "Checking the release endpoint: %1"
+msgstr "正在检查发布接口：%1"
+
+msgid "Checking the release list: %1"
+msgstr "正在检查 Releases 列表：%1"
+
+msgid "Clear log"
+msgstr "清除日志"
+
+msgid "Client disabled; runtime config export failed, keeping the previous runtime config"
+msgstr "客户端已停用；运行配置导出失败，保留原运行配置文件"
+
+msgid "Client enabled but not configured (network_code/subscription missing); start skipped"
+msgstr "客户端已启用但未填写 network_code/subscription，已跳过启动"
+
+msgid "Client is not running or the running configuration has not been generated yet; showing the serialized text of the current configuration"
+msgstr "客户端未运行或运行配置尚未生成，已显示当前配置的序列化文本"
+
+msgid "Client is not running. Node and route lists will appear here after it starts."
+msgstr "客户端未运行，启动后此处展示节点与路由列表。"
+
+msgid "Configuration content cannot be empty"
+msgstr "配置内容不能为空"
+
+msgid "Configuration source issued by the server; fields explicitly set on this page still override values delivered by the subscription"
+msgstr "服务端签发的配置源；本页显式填写的同名字段仍覆盖订阅下发值"
+
+msgid "Configuration unchanged; no restart needed."
+msgstr "配置未发生变化，无需重启。"
+
+msgid "Conflicting actual subnet mapping exists"
+msgstr "存在冲突的实际网段映射"
+
+msgid "Conflicting mapped subnet exists"
+msgstr "存在冲突的映射网段"
+
+msgid "Consumes some bandwidth to improve network stability"
+msgstr "损失一定带宽提升网络稳定性"
+
+msgid "Control Port"
+msgstr "控制端口"
+
+msgid "Control port is in use: check Basic Settings -> Control Port (ctrl_port, default 11233) and make sure no other program uses it."
+msgstr "控制端口被占用：请检查「基本设置 → 控制端口」（默认 11233）是否被其它程序占用"
+
+msgid "Control port is in use: check the ctrl_port setting (default 11233)."
+msgstr "控制端口被占用：请检查 ctrl_port 设置（默认 11233）"
+
+msgid "Control tool vnt2_ctrl is missing or invalid; control info on the status page will be unavailable"
+msgstr "控制工具 vnt2_ctrl 缺失或无效，状态页控制信息将显示为不可用"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Custom Mirror URL"
+msgstr "自定义镜像地址"
+
+msgid "Deprecated key no_tun: use device_mode instead"
+msgstr "已废弃键 no_tun：请改用 device_mode"
+
+msgid "Device ID"
+msgstr "设备 ID"
+
+msgid "Device Name"
+msgstr "设备名称"
+
+msgid "Device and NIC"
+msgstr "设备与网卡"
+
+msgid "Device name"
+msgstr "设备名称"
+
+msgid "Devices with the same network code join the same virtual network; fill in at least one of network code and subscription URL"
+msgstr "相同网络编号的设备会组在同一个虚拟网；与订阅链接至少填写其一"
+
+msgid "Direct-Connect Peers"
+msgstr "可直连节点"
+
+msgid "Direct-connect peer address protocol only supports tcp, udp or dynamic"
+msgstr "直连节点地址协议仅支持 tcp、udp 或 dynamic"
+
+msgid "Disable VNT2 built-in NAT"
+msgstr "关闭 VNT2 内置 NAT"
+
+msgid "Disable automatic P2P punching"
+msgstr "关闭自动 P2P 打洞"
+
+msgid "Disable virtual network broadcast/multicast forwarding"
+msgstr "关闭虚拟网广播/组播转发"
+
+msgid "Download Mirror"
+msgstr "下载镜像源"
+
+msgid "Download status"
+msgstr "下载状态"
+
+msgid "Downloaded asset is invalid or corrupted: %1"
+msgstr "已下载资源无效或已损坏：%1"
+
+msgid "Downloaded asset is invalid or corrupted: scope=%1 file=%2 size=%3 mirror=%4"
+msgstr "已下载资源无效或损坏：scope=%1 文件=%2 大小=%3 mirror=%4"
+
+msgid "Edit Config"
+msgstr "编辑配置"
+
+msgid "Edit config save with form failed: %s"
+msgstr "编辑配置随表单保存失败：%s"
+
+msgid "Edit config save: merged %d keys (others unchanged)"
+msgstr "编辑配置保存：部分合并 %d 个键（其余保持不变）"
+
+msgid "Edit config saved with form: merged %d keys (others unchanged)"
+msgstr "编辑配置随表单保存：部分合并 %d 个键（其余保持不变）"
+
+msgid "Edit config saved with form: parse failed (%s); text not written"
+msgstr "编辑配置随表单保存：解析失败（%s），文本未写入"
+
+msgid "Edit config saved with form: text had no actual changes; not written"
+msgstr "编辑配置随表单保存：文本无实际变化，未写入"
+
+msgid "Edit config saved with form: text matches the runtime snapshot (not edited); not written"
+msgstr "编辑配置随表单保存：文本与运行时快照一致（未编辑），未写入"
+
+msgid "Enable Client"
+msgstr "启用客户端"
+
+msgid "Enable FEC forward error correction"
+msgstr "启用 FEC 前向纠错"
+
+msgid "Enable LZ4 compression"
+msgstr "启用 LZ4 压缩"
+
+msgid "Enable UPX Compression"
+msgstr "启用 UPX 压缩"
+
+msgid "Enable quic optimized transport"
+msgstr "启用 quic 优化传输"
+
+msgid "Encryption Password"
+msgstr "加密密码"
+
+msgid "Encryption password for virtual network data; all devices in the same virtual network must use the same one"
+msgstr "虚拟网数据加密密码；同一虚拟网内所有设备必须一致"
+
+msgid "Error: unable to create upload staging file"
+msgstr "错误：无法创建上传暂存文件"
+
+msgid "Error: unable to queue background upload task"
+msgstr "错误：无法排队后台上传任务"
+
+msgid "Error: unable to secure upload staging file"
+msgstr "错误：无法保护上传暂存文件"
+
+msgid "Error: upload exceeds the 256 MiB limit"
+msgstr "错误：上传文件超过 256 MiB 限制"
+
+msgid "Event Script"
+msgstr "事件脚本"
+
+msgid "Explicit direct-connect peer addresses can still connect"
+msgstr "显式直连节点地址仍可连接"
+
+msgid "Export failed: client config is missing network_code and subscription"
+msgstr "导出失败：客户端配置缺少 network_code 和 subscription"
+
+msgid "Export failed: tunnel_addr and tunnel_port are mutually exclusive"
+msgstr "导出失败：tunnel_addr 与 tunnel_port 互斥，不能同时填写"
+
+msgid "Export failed: unable to write the runtime config file"
+msgstr "导出失败：无法写入运行配置文件"
+
+msgid "Export skipped: client config is missing network_code and subscription"
+msgstr "导出跳过：客户端配置缺少 network_code 和 subscription"
+
+msgid "Extraction failed; removed the cache and retrying: %1"
+msgstr "解压失败，已删除缓存并重试：%1"
+
+msgid "Extraction failed; removed the cache and switched mirror: %1"
+msgstr "解压失败，已删除缓存并切换镜像：%1"
+
+msgid "Failed to copy the binary: target=%1 source=%2"
+msgstr "复制程序失败：目标=%1 来源=%2"
+
+msgid "Failed to create the install directory: %1"
+msgstr "创建安装目录失败：%1"
+
+msgid "Failed to extract the asset: %1"
+msgstr "解压资源失败：%1"
+
+msgid "Failed to install the bundle to /usr/bin"
+msgstr "安装程序包到 /usr/bin 失败"
+
+msgid "Failed to queue a restart; please restart the client manually."
+msgstr "排队重启失败，请手动重启客户端。"
+
+msgid "Failed to read configuration"
+msgstr "读取配置失败"
+
+msgid "Failed to save"
+msgstr "保存失败"
+
+msgid "Failed to set the executable permission: %1"
+msgstr "设置程序执行权限失败：%1"
+
+msgid "File missing: the binary or config file path does not exist."
+msgstr "文件缺失：二进制或配置文件路径不存在"
+
+msgid "Fill in at least one of network code and subscription URL"
+msgstr "网络编号与订阅链接至少填写其一"
+
+msgid "Firewall Forwarding Direction"
+msgstr "防火墙转发方向"
+
+msgid "Fixed Virtual IP"
+msgstr "固定虚拟 IP"
+
+msgid "Form save started (build=%s)"
+msgstr "表单保存开始（build=%s）"
+
+msgid "Format: protocol://local listen address-target virtual IP-target mapped address"
+msgstr "格式：协议://本地监听地址-目标虚拟IP-目标映射地址"
+
+msgid "Found a cached bundle; reusing directory: %1"
+msgstr "发现缓存程序包，复用目录：%1"
+
+msgid "IP or CIDR (a bare IP defaults to /24); required in serverless or multi-server mode"
+msgstr "IP 或 CIDR（纯 IP 默认 /24）；无服务器或多服务器时必填"
+
+msgid "Ignored unknown fields: %s."
+msgstr "已忽略未知字段：%s。"
+
+msgid "In TUN/TAP mode the plugin automatically syncs the VNT2 network interface and firewall zone"
+msgstr "TUN/TAP 模式下插件自动同步 VNT2 网络接口与防火墙区域"
+
+msgid "Inbound Listen Subnet"
+msgstr "入栈监听网段"
+
+msgid "Invalid CIDR format, for example 10.26.0.0/24"
+msgstr "CIDR 格式错误，例如 10.26.0.0/24"
+
+msgid "Invalid address format; supported formats include host:port, IPv4:port, [IPv6]:port or quic://host:port"
+msgstr "地址格式错误，支持 host:port、IPv4:port、[IPv6]:port 或 quic://host:port 等格式"
+
+msgid "Invalid format; expected CIDR,target virtual IP, for example 192.168.1.0/24,10.26.0.2"
+msgstr "格式错误，应为 CIDR,目标虚拟IP，例如 192.168.1.0/24,10.26.0.2"
+
+msgid "Invalid format; expected mapped CIDR,actual CIDR"
+msgstr "格式错误，应为映射 CIDR,实际 CIDR"
+
+msgid "Invalid format; expected protocol://local listen address-target virtual IP-target mapped address"
+msgstr "格式错误，应为 协议://本地监听地址-目标虚拟IP-目标映射地址"
+
+msgid "Invalid format; expected target IP/CIDR,IPv4Tcp,IPv4Udp and other punch modes"
+msgstr "格式错误，应为目标 IP/CIDR,IPv4Tcp,IPv4Udp 等打洞模式"
+
+msgid "Invalid format; expected target IP/CIDR,relay server IPv4 address"
+msgstr "格式错误，应为目标 IP/CIDR,转发服务器 IPv4 地址"
+
+msgid "Invalid network code: check Basic Settings -> Network Code."
+msgstr "网络编号无效：请检查「基本设置 → 网络编号」"
+
+msgid "Invalid network token: check Basic Settings -> Network Code / Subscription URL."
+msgstr "网络令牌无效：请检查「基本设置 → 网络编号 / 订阅链接」是否填写正确或已过期"
+
+msgid "Invalid query type"
+msgstr "无效的查询类型"
+
+msgid "Invalid server address: check the addresses in Basic Settings -> Server Address."
+msgstr "服务器地址无效：请检查「基本设置 → 服务器地址」列表中的地址格式"
+
+msgid "Invalid subscription: check Basic Settings -> Subscription URL."
+msgstr "订阅无效：请检查「基本设置 → 订阅链接」"
+
+msgid "Invalid virtual IP format: check Device and NIC -> Fixed Virtual IP (use a valid CIDR such as 10.26.0.x/24)."
+msgstr "虚拟 IP 格式非法：请检查「设备与网卡 → 固定虚拟 IP」设置（应为 10.26.0.x/24 之类合法 CIDR）"
+
+msgid "Kept for compatibility only; cannot be set together with the tunnel listen address above"
+msgstr "仅保留兼容；不能与上方隧道监听地址同时填写"
+
+msgid "Last connection"
+msgstr "最近连接"
+
+msgid "Last start error"
+msgstr "最近启动错误"
+
+msgid "Legacy Tunnel Port"
+msgstr "旧版隧道端口"
+
+msgid "Line %d has an invalid array format"
+msgstr "第 %d 行数组格式无效"
+
+msgid "Line %d has an invalid value type"
+msgstr "第 %d 行的值类型无效"
+
+msgid "Line %d has an unclosed array"
+msgstr "第 %d 行数组未闭合"
+
+msgid "Line %d has an unclosed string"
+msgstr "第 %d 行字符串未闭合"
+
+msgid "Line %d is not a valid TOML key/value"
+msgstr "第 %d 行不是有效的 TOML 键值"
+
+msgid "List parse %s [%s] hyd=%s values=%d stored=%d present=%s diag=%s post=%s%s"
+msgstr "列表解析 %s [%s] hyd=%s values=%d stored=%d present=%s diag=%s post=%s%s"
+
+msgid "Loaded running configuration /tmp/vnt2cli.toml (the full configuration actually loaded by the client)"
+msgstr "已加载运行配置 /tmp/vnt2cli.toml（客户端实际加载的完整配置）"
+
+msgid "Local version"
+msgstr "本地版本"
+
+msgid "Log Level"
+msgstr "日志级别"
+
+msgid "Log level"
+msgstr "日志级别"
+
+msgid "MTU must be an integer from 1~65535"
+msgstr "MTU 必须为 1~65535 的整数"
+
+msgid "Mapped CIDR and actual CIDR must have the same prefix length"
+msgstr "映射 CIDR 与实际 CIDR 的前缀长度必须相同"
+
+msgid "Mapped subnet and actual subnet cannot be the same"
+msgstr "映射网段与实际网段不能相同"
+
+msgid "Mirror %1 is not supported for repo %2; falling back to %3"
+msgstr "镜像 %1 不支持仓库 %2，已回退到 %3"
+
+msgid "Mirror strategy %1 is not supported for repo %2; falling back to GitHub"
+msgstr "镜像策略 %1 不支持仓库 %2，已回退到 GitHub"
+
+msgid "NAT type"
+msgstr "NAT 类型"
+
+msgid "Name of the outbound interface bound to external communication sockets; optional"
+msgstr "绑定对外通信 Socket 的出口网卡名称，可选"
+
+msgid "Network Code"
+msgstr "网络编号"
+
+msgid "No matching release asset found: arch=%1 scope=%2 mirror=%3"
+msgstr "未找到匹配的发行资源：arch=%1 scope=%2 mirror=%3"
+
+msgid "Node list"
+msgstr "节点列表"
+
+msgid "Nodes"
+msgstr "节点数"
+
+msgid "Not running"
+msgstr "未运行"
+
+msgid "Only one tunnel address per IP address family is allowed"
+msgstr "隧道地址每种 IP 地址族最多填写一个地址"
+
+msgid "Outbound Allowed Subnets"
+msgstr "出栈允许网段"
+
+msgid "Outbound Interface"
+msgstr "出口网卡"
+
+msgid "Outbound Subnet Mapping"
+msgstr "出栈网段映射"
+
+msgid "P2P Tunnel Listen Address"
+msgstr "P2P 隧道监听地址"
+
+msgid "Path/command of a script invoked with arguments on NIC creation, disconnect, successful reconnect or IP change; optional"
+msgstr "网卡创建成功、掉线、重连成功、IP 变化时以参数方式调用的脚本路径/命令，可选"
+
+msgid "Permission denied: make sure vnt2_cli runs as root and /tmp/logs is writable."
+msgstr "权限不足：请确认以 root 运行 vnt2_cli 且 /tmp/logs 目录可写"
+
+msgid "Plugin Settings"
+msgstr "插件设置"
+
+msgid "Point-to-network: allow forwarding for the specified subnets; each item is a CIDR"
+msgstr "点对网：允许指定网段的转发，每项为 CIDR"
+
+msgid "Point-to-network: send traffic for the specified subnet to the target node; each item is CIDR,target virtual IP"
+msgstr "点对网：将指定网段的流量发送到目标节点，每项格式 CIDR,目标虚拟IP"
+
+msgid "Port Mapping"
+msgstr "端口映射"
+
+msgid "Preferred Relay"
+msgstr "优先中转"
+
+msgid "Preparing to query the release: repo=%1 tag=%2 arch=%3 scope=%4"
+msgstr "准备查询发行版：repo=%1 tag=%2 arch=%3 scope=%4"
+
+msgid "Process/PID"
+msgstr "进程/PID"
+
+msgid "Public IPv4"
+msgstr "公网 IPv4"
+
+msgid "Punch Mode Rules"
+msgstr "打洞模式规则"
+
+msgid "Punch modes only support IPv4Tcp, IPv4Udp, IPv6Tcp, IPv6Udp"
+msgstr "打洞模式仅支持 IPv4Tcp、IPv4Udp、IPv6Tcp、IPv6Udp"
+
+msgid "Query failed"
+msgstr "查询失败"
+
+msgid "Query failed or timed out; the client may not be ready yet"
+msgstr "查询失败或超时，客户端可能尚未就绪"
+
+msgid "Querying the %1 release: repo=%2 tag=%3 mirror=%4 strategy=%5 arch=%6"
+msgstr "正在查询 %1 发行版：repo=%2 tag=%3 mirror=%4 strategy=%5 arch=%6"
+
+msgid "Refresh now"
+msgstr "立即刷新"
+
+msgid "Registration failed: this virtual IP is used by another device or an old session on the same network (the server has not released the old lease)."
+msgstr "注册失败：本虚拟 IP 被同一网络的其它设备/旧会话占用（服务端侧旧租约未释放），非本地设置错误"
+
+msgid "Registration failed: this virtual IP is used by another device or an old session on the same network (the server has not released the old lease). This is not a local setting error; restart the peer or wait for the server to reclaim it."
+msgstr "注册失败：本虚拟 IP 被同一网络的其它设备/旧会话占用（服务端侧旧租约未释放），非本地设置错误，重启对端或等待服务端回收后通常自恢复"
+
+msgid "Release query failed: repo=%1 tag=%2 mirror=%3"
+msgstr "发行版查询失败：repo=%1 tag=%2 mirror=%3"
+
+msgid "Release query succeeded: %1"
+msgstr "发行版查询成功：%1"
+
+msgid "Reload"
+msgstr "重新加载"
+
+msgid "Retry asset download failed: tool=%1 mirror=%2 url=%3"
+msgstr "重试下载资源失败：工具=%1 mirror=%2 地址=%3"
+
+msgid "Retry asset download failed: tool=%1 url=%2"
+msgstr "重试下载资源失败：工具=%1 地址=%2"
+
+msgid "Reusing the downloaded asset: %1"
+msgstr "复用已下载资源：%1"
+
+msgid "Route list"
+msgstr "路由列表"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Running Status"
+msgstr "运行状态"
+
+msgid "Runtime Info"
+msgstr "运行信息"
+
+msgid "Runtime Log"
+msgstr "运行日志"
+
+msgid "Runtime config exported: %1"
+msgstr "运行配置已导出：%1"
+
+msgid "Runtime config parse failed: TOML syntax error; check the config editor text."
+msgstr "运行配置解析失败：TOML 语法错误，请检查「编辑配置文本」里的内容"
+
+msgid "Runtime config parse failed: the config text most likely contains invalid TOML; refill it from the settings form."
+msgstr "运行配置解析失败：多半是「编辑配置文本」里写了非法 TOML，建议改回「插件设置」表单重填"
+
+msgid "STUN address must be a domain name, IPv4 or IPv6 address, optionally with a port"
+msgstr "STUN 地址必须为域名、IPv4 或 IPv6 地址，可带端口"
+
+msgid "STUN address port must be 1~65535"
+msgstr "STUN 地址端口必须为 1~65535"
+
+msgid "Save audit: changes %s"
+msgstr "保存审计：变更 %s"
+
+msgid "Save audit: restored cleared %s (not cleared by this request)"
+msgstr "保存审计：已恢复被清空的 %s（本次请求未提交清空）"
+
+msgid "Save configuration"
+msgstr "保存配置"
+
+msgid "Saved."
+msgstr "已保存。"
+
+msgid "Saved: merged %d keys; the rest remain unchanged."
+msgstr "已保存：部分合并 %d 个键，其余键保持不变。"
+
+msgid "Saving only updates the keys that appear in the text; keys that do not appear are left unchanged (use the settings form to delete parameters); after saving, the text is written back to the plugin configuration and takes effect when the client restarts in the background. Reload reads the running /tmp/vnt2cli.toml."
+msgstr "保存只更新文本中出现的键，未出现的键保持不变（删除参数请使用设置表单）；保存后写回插件配置并由后台重启客户端生效。重新加载读取运行中的 /tmp/vnt2cli.toml。"
+
+msgid "Security"
+msgstr "安全"
+
+msgid "Selected release asset: %1"
+msgstr "已选择发行资源：%1"
+
+msgid "Selected release asset: %1 mirror=%2"
+msgstr "已选择发行资源：%1 mirror=%2"
+
+msgid "Server"
+msgstr "服务器"
+
+msgid "Server Address"
+msgstr "服务器地址"
+
+msgid "Server address protocol only supports quic, tcp, wss or dynamic"
+msgstr "服务器地址协议仅支持 quic、tcp、wss 或 dynamic"
+
+msgid "Service start flow begin"
+msgstr "服务启动流程开始"
+
+msgid "Service start flow finished"
+msgstr "服务启动流程结束"
+
+msgid "Service stop flow begin"
+msgstr "服务停止流程开始"
+
+msgid "Service stopped"
+msgstr "服务已停止"
+
+msgid "Start failed: missing executable vnt2_cli"
+msgstr "启动失败：缺少可执行文件 vnt2_cli"
+
+msgid "Start failed: runtime config export failed"
+msgstr "启动失败：运行配置导出失败"
+
+msgid "Started downloading the asset: tool=%1 timeout=%2 mirror=%3 file=%4"
+msgstr "开始下载资源：工具=%1 超时=%2 mirror=%3 文件=%4"
+
+msgid "Starting %1 with config %2"
+msgstr "正在启动 %1，配置文件：%2"
+
+msgid "Subnet and Forwarding"
+msgstr "子网与转发"
+
+msgid "Subscription URL"
+msgstr "订阅链接"
+
+msgid "Subscription URL must start with vnt2://"
+msgstr "订阅链接必须以 vnt2:// 开头"
+
+msgid "Supports ip:port, tcp://, udp:// or dynamic://; the address port should be the peer's tunnel listen port"
+msgstr "支持 ip:port、tcp://、udp:// 或 dynamic://；地址端口应为对端隧道监听端口"
+
+msgid "Supports quic/tcp/wss/dynamic protocols; leave empty and set a fixed virtual IP for serverless mode"
+msgstr "支持 quic/tcp/wss/dynamic 协议；留空且填写固定虚拟 IP 时为无服务器模式"
+
+msgid "TCP STUN Address"
+msgstr "TCP STUN 地址"
+
+msgid "Target version"
+msgstr "目标版本"
+
+msgid "The binary crashed (panic): see the captured stderr below; usually the binary is incompatible with this firmware or CPU."
+msgstr "二进制运行时崩溃（panic）：详见下方 stderr 捕获日志，通常是二进制与当前固件/CPU 不兼容"
+
+msgid "The client is not running"
+msgstr "客户端未运行"
+
+msgid "The client will be restarted in the background to apply the configuration."
+msgstr "后台将重启客户端使配置生效。"
+
+msgid "The custom mirror URL must start with http:// or https:// and must not contain spaces"
+msgstr "自定义镜像源地址必须以 http:// 或 https:// 开头，且不能包含空格"
+
+msgid "The key on line %d does not accept a boolean value"
+msgstr "第 %d 行的键不接受布尔值"
+
+msgid "The key on line %d does not accept a numeric value"
+msgstr "第 %d 行的键不接受数值"
+
+msgid "The key on line %d does not accept a string value"
+msgstr "第 %d 行的键不接受字符串值"
+
+msgid "The page will refresh shortly to sync the form values..."
+msgstr " 页面即将刷新以同步表单取值…"
+
+msgid "The uploaded file has been accepted and queued for background processing; check the runtime log for the installation result."
+msgstr "上传文件已接收并进入后台处理队列，请查看运行日志获取安装结果。"
+
+msgid "The vnt2_cli control service only listens on 127.0.0.1; the runtime info page queries status via vnt2_ctrl"
+msgstr "vnt2_cli 控制服务仅监听 127.0.0.1，运行信息页通过 vnt2_ctrl 查询运行状态"
+
+msgid "This field cannot be empty"
+msgstr "该字段不能为空"
+
+msgid "Translate the mapped subnet used by clients into the real subnet; both masks must be the same"
+msgstr "将访问端使用的映射网段转换为真实网段，两侧掩码必须相同"
+
+msgid "Transport and Tunnel"
+msgstr "传输与隧道"
+
+msgid "Tunnel address must be IPv4:port or [IPv6]:port; port 0 means automatic allocation"
+msgstr "隧道地址必须为 IPv4:port 或 [IPv6]:port，端口 0 表示自动分配"
+
+msgid "Tunnel port must be an integer from 0~65535"
+msgstr "隧道端口必须为 0~65535 的整数"
+
+msgid "UDP STUN Address"
+msgstr "UDP STUN 地址"
+
+msgid "Unknown (manual upload or non-plugin install)"
+msgstr "未知（手动上传或非插件安装）"
+
+msgid "Up to date"
+msgstr "已是最新 "
+
+msgid "Upload Program"
+msgstr "上传程序"
+
+msgid "Upload failed: the extracted vnt2_cli is not a valid ELF binary"
+msgstr "上传失败：解压出的 vnt2_cli 不是有效的 ELF 程序"
+
+msgid "Upload note: the archive has no vnt2_ctrl; keeping the existing control tool"
+msgstr "上传提示：压缩包中没有 vnt2_ctrl，已保留现有控制工具"
+
+msgid "Upload program:"
+msgstr "上传程序:"
+
+msgid "Upload rejected: the archive does not contain vnt2_cli"
+msgstr "上传被拒绝：压缩包中不包含 vnt2_cli"
+
+msgid "Upload warning: the extracted vnt2_ctrl is not a valid ELF binary; keeping the existing control tool"
+msgstr "上传警告：解压出的 vnt2_ctrl 不是有效的 ELF 程序，已保留现有控制工具"
+
+msgid "Uptime"
+msgstr "运行时长"
+
+msgid "Used for TCP punching; leave empty to use the default STUN, port defaults to 3478 when omitted"
+msgstr "用于 TCP 打洞；不填写使用默认 STUN，未带端口时默认 3478"
+
+msgid "Used for UDP punching; leave empty to use the default STUN, port defaults to 3478 when omitted"
+msgstr "用于 UDP 打洞；不填写使用默认 STUN，未带端口时默认 3478"
+
+msgid "User cleared %s (had %d items, hyd=%s)"
+msgstr "用户清空了 %s（原有 %d 项，hyd=%s）"
+
+msgid "Using %1 control tool %2 control port %3 config %4"
+msgstr "使用 %1 控制工具 %2 控制端口 %3 配置文件：%4"
+
+msgid "Version comparison"
+msgstr "版本比对"
+
+msgid "View real-time status, control info, node list and route list"
+msgstr "实时查看运行状态、控制信息、节点列表与路由列表"
+
+msgid "View runtime, download and install logs in real time"
+msgstr "实时查看运行、下载与安装日志"
+
+msgid "Virtual IP"
+msgstr "虚拟 IP"
+
+msgid "Virtual IP of the preferred relay for the specified target IP/subnet; each item is target,relay IP; matching targets do not participate in punching"
+msgstr "指定目标 IP/网段的优先中转虚拟 IP，每项格式 目标,中转IP；命中目标不参与打洞"
+
+msgid "Virtual NIC Mode"
+msgstr "虚拟网卡模式"
+
+msgid "Virtual NIC Name"
+msgstr "虚拟网卡名称"
+
+msgid "Virtual network"
+msgstr "虚拟网络"
+
+msgid "When empty, an automatically generated persistent device ID (/etc/machine-id) is used"
+msgstr "留空时使用自动生成的持久化设备 ID（/etc/machine-id）"
+
+msgid "When empty, the router hostname is used by default"
+msgstr "留空时默认读取路由器主机名"
+
+msgid "When enabled, other devices in the virtual network can use this device as a jump host to access other networks"
+msgstr "开启后虚拟网其他设备可使用本设备当跳板访问其他网络"
+
+msgid "When enabled, the VNT2 firewall zone has masq=0 and system IPv4 forwarding is enabled; when disabled (default), masq=1"
+msgstr "开启后 VNT2 防火墙区域 masq=0 并开启系统 IPv4 转发；关闭（默认）时 masq=1"
+
+msgid "When enabled, the plugin exports this page's configuration as the sole runtime config and starts vnt2_cli; save & apply restarts it via a background worker"
+msgstr "启用后插件将本页配置导出为唯一运行配置并启动 vnt2_cli；保存应用由后台 worker 完成重启"
+
+msgid "cert_mode only supports skip, standard, or finger:<hash>"
+msgstr "cert_mode 仅支持 skip、standard 或 finger:指纹"
+
+msgid "delete"
+msgstr "删除"
+
+msgid "device_mode only supports no, tun, tap"
+msgstr "device_mode 仅支持 no、tun、tap"
+
+msgid "dynamic address cannot be empty"
+msgstr "dynamic 地址不能为空"
+
+msgid "empty"
+msgstr "空"
+
+msgid "keep original values"
+msgstr "保留原值"
+
+msgid "mtu must be an integer from 1 to 65535"
+msgstr "mtu 必须为 1~65535 的整数"
+
+msgid "no (no virtual NIC)"
+msgstr "no（无虚拟网卡）"
+
+msgid "online /"
+msgstr " 在线 / "
+
+msgid "set (%d)"
+msgstr "已设置(%d)"
+
+msgid "skip (default, skip verification), standard (system certificate verification) or finger:server certificate fingerprint"
+msgstr "skip（默认，跳过验证）、standard（系统证书验证）或 finger:服务端证书指纹"
+
+msgid "tap (layer 2 NIC)"
+msgstr "tap（二层网卡）"
+
+msgid "text changed, skip"
+msgstr "文本已改跳过"
+
+msgid "total /"
+msgstr " 总数 / "
+
+msgid "tun (layer 3 NIC)"
+msgstr "tun（三层网卡）"
+
+msgid "tunnel_addr and tunnel_port are mutually exclusive and cannot both be set"
+msgstr "tunnel_addr 与 tunnel_port 互斥，不能同时填写"
+
+msgid "tunnel_port must be an integer from 0 to 65535"
+msgstr "tunnel_port 必须为 0~65535 的整数"
+
+msgid "vnt2_cli Binary Path"
+msgstr "vnt2_cli 程序路径"
+
+msgid "vnt2_cli config section not found"
+msgstr "未找到 vnt2_cli 配置节"
+
+msgid "vnt2_ctrl is unavailable"
+msgstr "vnt2_ctrl 不可用"
+
+msgid "widget took over"
+msgstr "widget 接管"
+
+msgid "write"
+msgstr "写入"
+
+msgid "LAN -> VNT2"
+msgstr "局域网 → VNT2"
+
+msgid "Upload"
+msgstr "上传"
+
+msgid "VNT2 -> LAN"
+msgstr "VNT2 → 局域网"
+
+msgid "VNT2 -> WAN"
+msgstr "VNT2 → 广域网"
+
+msgid "WAN -> VNT2"
+msgstr "广域网 → VNT2"

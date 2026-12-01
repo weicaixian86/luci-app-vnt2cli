@@ -93,7 +93,7 @@ else
 fi
 
 # ---------- UTF-8, BOM and CRLF ----------
-for f in $(find "${PKG_DIR}" "${REPO_ROOT}/.github" "${REPO_ROOT}/tests" -type f \( -name '*.lua' -o -name '*.htm' -o -name '*.sh' -o -name '*.yml' -o -name '*.md' -o -name 'vnt2' -o -name 'vnt2cli' \) 2>/dev/null) \
+for f in $(find "${PKG_DIR}" "${REPO_ROOT}/.github" "${REPO_ROOT}/tests" -type f \( -name '*.lua' -o -name '*.htm' -o -name '*.sh' -o -name '*.yml' -o -name '*.md' -o -name '*.po' -o -name 'vnt2' -o -name 'vnt2cli' \) 2>/dev/null) \
 	"${PKG_DIR}/root/etc/config/vnt2" \
 	"${PKG_DIR}/root/lib/upgrade/keep.d/vnt2cli" \
 	"${PKG_DIR}/Makefile"; do
@@ -133,6 +133,33 @@ if grep -q '^PKGARCH:=all\|^LUCI_PKGARCH:=all' "${PKG_DIR}/Makefile"; then
 	ok
 else
 	fail "Makefile must keep the package architecture independent (LUCI_PKGARCH:=all)"
+fi
+
+# ---------- built-in Chinese catalog ----------
+if grep -qF 'po2lmo $(CURDIR)/po/zh-cn/vnt2cli.po' "${PKG_DIR}/Makefile" &&
+	grep -qF 'vnt2cli.zh-cn.lmo' "${PKG_DIR}/Makefile"; then
+	ok
+else
+	fail "Makefile must compile po/zh-cn/vnt2cli.po into the main package as vnt2cli.zh-cn.lmo"
+fi
+
+if [ -f "${PKG_DIR}/po/zh-cn/vnt2cli.po" ] &&
+	grep -q '^"Language: zh-cn' "${PKG_DIR}/po/zh-cn/vnt2cli.po"; then
+	ok
+else
+	fail "po/zh-cn/vnt2cli.po must exist and declare Language: zh-cn"
+fi
+
+if [ -s "${PKG_DIR}/root/usr/lib/lua/luci/i18n/vnt2cli.zh-cn.lmo" ]; then
+	ok
+else
+	fail "the main package must ship root/usr/lib/lua/luci/i18n/vnt2cli.zh-cn.lmo"
+fi
+
+if grep -qF '*.lmo binary' "${REPO_ROOT}/.gitattributes"; then
+	ok
+else
+	fail ".gitattributes must mark *.lmo as binary"
 fi
 
 # ---------- forbidden references ----------
@@ -228,7 +255,8 @@ for f in \
 	"${PKG_DIR}/luasrc/view/vnt2/dynlist.htm" \
 	"${PKG_DIR}/luasrc/view/vnt2/multilist.htm" \
 	"${PKG_DIR}/luasrc/view/vnt2/other_dvalue.htm" \
-	"${PKG_DIR}/luasrc/view/vnt2/other_upload.htm"; do
+	"${PKG_DIR}/luasrc/view/vnt2/other_upload.htm" \
+	"${PKG_DIR}/po/zh-cn/vnt2cli.po"; do
 	if [ -f "$f" ]; then
 		ok
 	else

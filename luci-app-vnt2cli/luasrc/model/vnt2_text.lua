@@ -38,91 +38,98 @@ local function run_iconv_command(cmd)
 	return nil
 end
 
+local function tr(text)
+	if type(translate) == "function" then
+		return translate(text)
+	end
+	return text
+end
+
 local log_message_exact_map = {
-	["start failed: missing executable vnt2_cli"] = "启动失败：缺少可执行文件 vnt2_cli",
-	["start failed: runtime toml export failed"] = "启动失败：运行配置导出失败",
-	["client disabled; runtime toml export failed"] = "客户端已停用；运行配置导出失败，保留原运行配置文件",
-	["export skipped: client config missing network_code and subscription"] = "导出跳过：客户端配置缺少 network_code 和 subscription",
-	["client enabled but not configured; start skipped"] = "客户端已启用但未填写 network_code/subscription，已跳过启动",
-	["export failed: client config missing network_code and subscription"] = "导出失败：客户端配置缺少 network_code 和 subscription",
-	["export failed: tunnel_addr and tunnel_port are mutually exclusive"] = "导出失败：tunnel_addr 与 tunnel_port 互斥，不能同时填写",
-	["export failed: unable to publish runtime toml"] = "导出失败：无法写入运行配置文件",
-	["control tool vnt2_ctrl is missing or invalid; status page will show control info as unavailable"] = "控制工具 vnt2_ctrl 缺失或无效，状态页控制信息将显示为不可用",
-	["service start flow begin"] = "服务启动流程开始",
-	["vnt2_cli config section not found"] = "未找到 vnt2_cli 配置节",
-	["start_service finished"] = "服务启动流程结束",
-	["service stop flow begin"] = "服务停止流程开始",
-	["service stopped"] = "服务已停止",
-	["bundle missing vnt2_cli"] = "压缩包中缺少 vnt2_cli",
-	["bundle binaries are not valid ELF files"] = "压缩包中的程序不是有效的 ELF 文件",
-	["install bundle to /usr/bin failed"] = "安装程序包到 /usr/bin 失败"
+	["start failed: missing executable vnt2_cli"] = "Start failed: missing executable vnt2_cli",
+	["start failed: runtime toml export failed"] = "Start failed: runtime config export failed",
+	["client disabled; runtime toml export failed"] = "Client disabled; runtime config export failed, keeping the previous runtime config",
+	["export skipped: client config missing network_code and subscription"] = "Export skipped: client config is missing network_code and subscription",
+	["client enabled but not configured; start skipped"] = "Client enabled but not configured (network_code/subscription missing); start skipped",
+	["export failed: client config missing network_code and subscription"] = "Export failed: client config is missing network_code and subscription",
+	["export failed: tunnel_addr and tunnel_port are mutually exclusive"] = "Export failed: tunnel_addr and tunnel_port are mutually exclusive",
+	["export failed: unable to publish runtime toml"] = "Export failed: unable to write the runtime config file",
+	["control tool vnt2_ctrl is missing or invalid; status page will show control info as unavailable"] = "Control tool vnt2_ctrl is missing or invalid; control info on the status page will be unavailable",
+	["service start flow begin"] = "Service start flow begin",
+	["vnt2_cli config section not found"] = "vnt2_cli config section not found",
+	["start_service finished"] = "Service start flow finished",
+	["service stop flow begin"] = "Service stop flow begin",
+	["service stopped"] = "Service stopped",
+	["bundle missing vnt2_cli"] = "Bundle is missing vnt2_cli",
+	["bundle binaries are not valid ELF files"] = "Bundle binaries are not valid ELF files",
+	["install bundle to /usr/bin failed"] = "Failed to install the bundle to /usr/bin",
 }
 
 local log_message_pattern_rules = {
-	{ "^starting (.+) with config (.+)$", "正在启动 %1，配置文件：%2" },
-	{ "^runtime toml exported: (.+)$", "运行配置已导出：%1" },
-	{ "^using (.+) ctrl=(.+) port=(.+) conf=(.+)$", "使用 %1 控制工具 %2 控制端口 %3 配置文件：%4" },
-	{ "^checking (.+) releases list: (.+)$", "正在检查 %1 的 Releases 列表：%2" },
-	{ "^checking release endpoint: (.+)$", "正在检查发布接口：%1" },
-	{ "^checking releases list: (.+)$", "正在检查 Releases 列表：%1" },
-	{ "^failed to create install directory (.+)$", "创建安装目录失败：%1" },
-	{ "^failed to copy binary to (.+) from (.+)$", "复制程序失败：目标=%1 来源=%2" },
-	{ "^failed to chmod binary (.+)$", "设置程序执行权限失败：%1" },
-	{ "^binary not found after install (.+)$", "安装后未找到程序：%1" },
-	{ "^mirror (.+) not supported for repo (.+), fallback to (.+)$", "镜像 %1 不支持仓库 %2，已回退到 %3" },
-	{ "^mirror strategy (.+) not supported for repo (.+), fallback to github$", "镜像策略 %1 不支持仓库 %2，已回退到 GitHub" },
-	{ "^cached bundle found, reuse (.+)$", "发现缓存程序包，复用目录：%1" },
-	{ "^query target release repo=(.+) tag=(.+) arch=(.+) scope=(.+)$", "准备查询发行版：repo=%1 tag=%2 arch=%3 scope=%4" },
-	{ "^querying (.+) release repo=(.+) tag=(.+) mirror=(.+) strategy=(.+) arch=(.+)$", "正在查询 %1 发行版：repo=%2 tag=%3 mirror=%4 strategy=%5 arch=%6" },
-	{ "^release query failed repo=(.+) tag=(.+) mirror=(.+)$", "发行版查询失败：repo=%1 tag=%2 mirror=%3" },
-	{ "^release query ok: (.+)$", "发行版查询成功：%1" },
-	{ "^no release asset matched arch=(.+) scope=(.+) mirror=(.+)$", "未找到匹配的发行资源：arch=%1 scope=%2 mirror=%3" },
-	{ "^selected asset (.+) mirror=(.+)$", "已选择发行资源：%1 mirror=%2" },
-	{ "^selected asset (.+)$", "已选择发行资源：%1" },
-	{ "^reusing downloaded asset (.+)$", "复用已下载资源：%1" },
-	{ "^cached asset invalid, remove and redownload (.+)$", "缓存资源无效，已删除并重新下载：%1" },
-	{ "^asset download started tool=(.+) timeout=(.+) mirror=(.+) file=(.+)$", "开始下载资源：工具=%1 超时=%2 mirror=%3 文件=%4" },
-	{ "^asset download failed tool=(.+) rc=(.+) received=(.+) mirror=(.+) used_url=(.+)$", "资源下载失败：工具=%1 返回码=%2 已接收=%3 mirror=%4 地址=%5" },
-	{ "^asset download ok tool=(.+) used_url=(.+) mirror=(.+) file=(.+)$", "资源下载完成：工具=%1 地址=%2 mirror=%3 文件=%4" },
-	{ "^asset download failed tool=(.+) mirror=(.+) url=(.+)$", "资源下载失败：工具=%1 mirror=%2 地址=%3" },
-	{ "^asset download failed tool=(.+) url=(.+)$", "资源下载失败：工具=%1 地址=%2" },
-	{ "^downloaded release asset invalid or corrupted scope=(.+) file=(.+) size=(.+) mirror=(.+)$", "已下载资源无效或损坏：scope=%1 文件=%2 大小=%3 mirror=%4" },
-	{ "^downloaded asset invalid or corrupted (.+)$", "已下载资源无效或已损坏：%1" },
-	{ "^extract failed, remove cache and switch mirror (.+)$", "解压失败，已删除缓存并切换镜像：%1" },
-	{ "^extract failed, remove cache and retry (.+)$", "解压失败，已删除缓存并重试：%1" },
-	{ "^retry asset download failed tool=(.+) mirror=(.+) url=(.+)$", "重试下载资源失败：工具=%1 mirror=%2 地址=%3" },
-	{ "^retry asset download failed tool=(.+) url=(.+)$", "重试下载资源失败：工具=%1 地址=%2" },
-	{ "^retried asset still invalid (.+)$", "重试后资源仍然无效：%1" },
-	{ "^extract asset failed (.+)$", "解压资源失败：%1" },
-	{ "^bundle missing vnt2_cli mirror=(.+)$", "压缩包中缺少 vnt2_cli：mirror=%1" },
-	{ "^bundle missing vnt2_ctrl mirror=(.+)$", "压缩包中缺少 vnt2_ctrl：mirror=%1" },
-	{ "^bundle binaries are not valid ELF files mirror=(.+)$", "压缩包中的程序不是有效的 ELF 文件：mirror=%1" },
-	{ "^bundle installed: cli=(.+) ctrl=(.+) mirror=(.+) url=(.+)$", "程序安装完成：cli=%1 ctrl=%2 mirror=%3 地址=%4" },
-	{ "^upload rejected: archive does not contain vnt2_cli$", "上传被拒绝：压缩包中不包含 vnt2_cli" },
-	{ "^upload failed: extracted vnt2_cli is not a valid ELF binary$", "上传失败：解压出的 vnt2_cli 不是有效的 ELF 程序" },
-	{ "^upload note: archive has no vnt2_ctrl; kept existing control tool$", "上传提示：压缩包中没有 vnt2_ctrl，已保留现有控制工具" },
-	{ "^upload warning: extracted vnt2_ctrl is not a valid ELF binary; kept existing control tool$", "上传警告：解压出的 vnt2_ctrl 不是有效的 ELF 程序，已保留现有控制工具" },
-	{ "^all download mirrors failed repo=(.+) tag=(.+) strategy=(.+) arch=(.+) scope=(.+)$", "所有下载镜像均失败：repo=%1 tag=%2 strategy=%3 arch=%4 scope=%5" },
-	{ "^(.+) auto download failed, fallback to uploaded binary (.+)$", "%1 自动下载失败，已回退到已上传程序：%2" },
+	{ "^starting (.+) with config (.+)$", "Starting %1 with config %2" },
+	{ "^runtime toml exported: (.+)$", "Runtime config exported: %1" },
+	{ "^using (.+) ctrl=(.+) port=(.+) conf=(.+)$", "Using %1 control tool %2 control port %3 config %4" },
+	{ "^checking (.+) releases list: (.+)$", "Checking the %1 release list: %2" },
+	{ "^checking release endpoint: (.+)$", "Checking the release endpoint: %1" },
+	{ "^checking releases list: (.+)$", "Checking the release list: %1" },
+	{ "^failed to create install directory (.+)$", "Failed to create the install directory: %1" },
+	{ "^failed to copy binary to (.+) from (.+)$", "Failed to copy the binary: target=%1 source=%2" },
+	{ "^failed to chmod binary (.+)$", "Failed to set the executable permission: %1" },
+	{ "^binary not found after install (.+)$", "Binary not found after install: %1" },
+	{ "^mirror (.+) not supported for repo (.+), fallback to (.+)$", "Mirror %1 is not supported for repo %2; falling back to %3" },
+	{ "^mirror strategy (.+) not supported for repo (.+), fallback to github$", "Mirror strategy %1 is not supported for repo %2; falling back to GitHub" },
+	{ "^cached bundle found, reuse (.+)$", "Found a cached bundle; reusing directory: %1" },
+	{ "^query target release repo=(.+) tag=(.+) arch=(.+) scope=(.+)$", "Preparing to query the release: repo=%1 tag=%2 arch=%3 scope=%4" },
+	{ "^querying (.+) release repo=(.+) tag=(.+) mirror=(.+) strategy=(.+) arch=(.+)$", "Querying the %1 release: repo=%2 tag=%3 mirror=%4 strategy=%5 arch=%6" },
+	{ "^release query failed repo=(.+) tag=(.+) mirror=(.+)$", "Release query failed: repo=%1 tag=%2 mirror=%3" },
+	{ "^release query ok: (.+)$", "Release query succeeded: %1" },
+	{ "^no release asset matched arch=(.+) scope=(.+) mirror=(.+)$", "No matching release asset found: arch=%1 scope=%2 mirror=%3" },
+	{ "^selected asset (.+) mirror=(.+)$", "Selected release asset: %1 mirror=%2" },
+	{ "^selected asset (.+)$", "Selected release asset: %1" },
+	{ "^reusing downloaded asset (.+)$", "Reusing the downloaded asset: %1" },
+	{ "^cached asset invalid, remove and redownload (.+)$", "Cached asset is invalid; removed it and downloading again: %1" },
+	{ "^asset download started tool=(.+) timeout=(.+) mirror=(.+) file=(.+)$", "Started downloading the asset: tool=%1 timeout=%2 mirror=%3 file=%4" },
+	{ "^asset download failed tool=(.+) rc=(.+) received=(.+) mirror=(.+) used_url=(.+)$", "Asset download failed: tool=%1 rc=%2 received=%3 mirror=%4 url=%5" },
+	{ "^asset download ok tool=(.+) used_url=(.+) mirror=(.+) file=(.+)$", "Asset download completed: tool=%1 url=%2 mirror=%3 file=%4" },
+	{ "^asset download failed tool=(.+) mirror=(.+) url=(.+)$", "Asset download failed: tool=%1 mirror=%2 url=%3" },
+	{ "^asset download failed tool=(.+) url=(.+)$", "Asset download failed: tool=%1 url=%2" },
+	{ "^downloaded release asset invalid or corrupted scope=(.+) file=(.+) size=(.+) mirror=(.+)$", "Downloaded asset is invalid or corrupted: scope=%1 file=%2 size=%3 mirror=%4" },
+	{ "^downloaded asset invalid or corrupted (.+)$", "Downloaded asset is invalid or corrupted: %1" },
+	{ "^extract failed, remove cache and switch mirror (.+)$", "Extraction failed; removed the cache and switched mirror: %1" },
+	{ "^extract failed, remove cache and retry (.+)$", "Extraction failed; removed the cache and retrying: %1" },
+	{ "^retry asset download failed tool=(.+) mirror=(.+) url=(.+)$", "Retry asset download failed: tool=%1 mirror=%2 url=%3" },
+	{ "^retry asset download failed tool=(.+) url=(.+)$", "Retry asset download failed: tool=%1 url=%2" },
+	{ "^retried asset still invalid (.+)$", "Asset is still invalid after retry: %1" },
+	{ "^extract asset failed (.+)$", "Failed to extract the asset: %1" },
+	{ "^bundle missing vnt2_cli mirror=(.+)$", "Bundle is missing vnt2_cli: mirror=%1" },
+	{ "^bundle missing vnt2_ctrl mirror=(.+)$", "Bundle is missing vnt2_ctrl: mirror=%1" },
+	{ "^bundle binaries are not valid ELF files mirror=(.+)$", "Bundle binaries are not valid ELF files: mirror=%1" },
+	{ "^bundle installed: cli=(.+) ctrl=(.+) mirror=(.+) url=(.+)$", "Binaries installed: cli=%1 ctrl=%2 mirror=%3 url=%4" },
+	{ "^upload rejected: archive does not contain vnt2_cli$", "Upload rejected: the archive does not contain vnt2_cli" },
+	{ "^upload failed: extracted vnt2_cli is not a valid ELF binary$", "Upload failed: the extracted vnt2_cli is not a valid ELF binary" },
+	{ "^upload note: archive has no vnt2_ctrl; kept existing control tool$", "Upload note: the archive has no vnt2_ctrl; keeping the existing control tool" },
+	{ "^upload warning: extracted vnt2_ctrl is not a valid ELF binary; kept existing control tool$", "Upload warning: the extracted vnt2_ctrl is not a valid ELF binary; keeping the existing control tool" },
+	{ "^all download mirrors failed repo=(.+) tag=(.+) strategy=(.+) arch=(.+) scope=(.+)$", "All download mirrors failed: repo=%1 tag=%2 strategy=%3 arch=%4 scope=%5" },
+	{ "^(.+) auto download failed, fallback to uploaded binary (.+)$", "%1 auto download failed; falling back to the uploaded binary: %2" },
 
 	-- Binary (vnt2_cli) runtime/startup error hints: map the binary's own error
 	-- wording to the responsible plugin setting so the merged runtime log and the
 	-- status page "last start error" field explain *which* option is wrong.
-	{ "IP重复", "注册失败：本虚拟 IP 被同一网络的其它设备/旧会话占用（服务端侧旧租约未释放），非本地设置错误，重启对端或等待服务端回收后通常自恢复" },
-	{ "[Ii]P重复", "注册失败：本虚拟 IP 被同一网络的其它设备/旧会话占用（服务端侧旧租约未释放），非本地设置错误" },
-	{ "invalid[^%c]*ip", "虚拟 IP 格式非法：请检查「设备与网卡 → 虚拟 IP」设置（应为 10.26.0.x/24 之类合法 CIDR）" },
-	{ "invalid[^%c]*config", "运行配置解析失败：多半是「编辑配置文本」里写了非法 TOML，建议改回「插件设置」表单重填" },
-	{ "failed to parse", "运行配置解析失败：多半是「编辑配置文本」里写了非法 TOML，建议改回「插件设置」表单重填" },
-	{ "toml parse error", "运行配置解析失败：TOML 语法错误，请检查「编辑配置文本」里的内容" },
-	{ "permission denied", "权限不足：请确认以 root 运行 vnt2_cli 且 /tmp/logs 目录可写" },
-	{ "no such file", "文件缺失：二进制或配置文件路径不存在" },
-	{ "address already in use", "控制端口被占用：请检查「插件设置 → 控制端口 ctrl_port」（默认 11233）是否被其它程序占用" },
-	{ "addr in use", "控制端口被占用：请检查 ctrl_port 设置（默认 11233）" },
-	{ "panic", "二进制运行时崩溃（panic）：详见下方 stderr 捕获日志，通常是二进制与当前固件/CPU 不兼容" },
-	{ "invalid[^%c]*token", "网络令牌无效：请检查「基本设置 → network_code / subscription」是否填写正确或已过期" },
-	{ "invalid[^%c]*subscription", "订阅无效：请检查「基本设置 → subscription」" },
-	{ "invalid[^%c]*network_code", "网络码无效：请检查「基本设置 → network_code」" },
-	{ "invalid[^%c]*server", "服务器地址无效：请检查「传输与隧道 → 服务器」列表中的地址格式" }
+	{ "IP重复", "Registration failed: this virtual IP is used by another device or an old session on the same network (the server has not released the old lease). This is not a local setting error; restart the peer or wait for the server to reclaim it." },
+	{ "[Ii]P重复", "Registration failed: this virtual IP is used by another device or an old session on the same network (the server has not released the old lease)." },
+	{ "invalid[^%c]*ip", "Invalid virtual IP format: check Device and NIC -> Fixed Virtual IP (use a valid CIDR such as 10.26.0.x/24)." },
+	{ "invalid[^%c]*config", "Runtime config parse failed: the config text most likely contains invalid TOML; refill it from the settings form." },
+	{ "failed to parse", "Runtime config parse failed: the config text most likely contains invalid TOML; refill it from the settings form." },
+	{ "toml parse error", "Runtime config parse failed: TOML syntax error; check the config editor text." },
+	{ "permission denied", "Permission denied: make sure vnt2_cli runs as root and /tmp/logs is writable." },
+	{ "no such file", "File missing: the binary or config file path does not exist." },
+	{ "address already in use", "Control port is in use: check Basic Settings -> Control Port (ctrl_port, default 11233) and make sure no other program uses it." },
+	{ "addr in use", "Control port is in use: check the ctrl_port setting (default 11233)." },
+	{ "panic", "The binary crashed (panic): see the captured stderr below; usually the binary is incompatible with this firmware or CPU." },
+	{ "invalid[^%c]*token", "Invalid network token: check Basic Settings -> Network Code / Subscription URL." },
+	{ "invalid[^%c]*subscription", "Invalid subscription: check Basic Settings -> Subscription URL." },
+	{ "invalid[^%c]*network_code", "Invalid network code: check Basic Settings -> Network Code." },
+	{ "invalid[^%c]*server", "Invalid server address: check the addresses in Basic Settings -> Server Address." },
 }
 
 function M.sanitize_text(content)
@@ -141,11 +148,11 @@ function M.translate_log_message(message)
 	end
 
 	if log_message_exact_map[message] then
-		return log_message_exact_map[message]
+		return tr(log_message_exact_map[message])
 	end
 
 	for _, rule in ipairs(log_message_pattern_rules) do
-		local translated, count = message:gsub(rule[1], rule[2])
+		local translated, count = message:gsub(rule[1], tr(rule[2]))
 		if count > 0 then
 			return translated
 		end
@@ -399,7 +406,7 @@ function M.merge_log_files(paths, max_lines)
 end
 
 
--- ---------- 编辑配置：UCI <-> TOML 文本往返 ----------
+-- ---------- Config editor: UCI <-> TOML text round-trip ----------
 -- Shared by the controller endpoint and the settings model: the editor never
 -- touches /tmp/vnt2cli.toml itself (that file is re-exported from UCI on every
 -- start). Saving is a partial merge - only keys present in the text are
@@ -474,11 +481,11 @@ end
 function M.toml_serialize_uci(uci)
 	local section = uci:get_first("vnt2", "vnt2_cli")
 	if not section then
-		return "# 未找到 vnt2_cli 配置节，请重新安装本插件\n"
+		return tr("# vnt2_cli config section not found; please reinstall this plugin") .. "\n"
 	end
 
 	local out = {}
-	out[#out + 1] = "# VNT 客户端配置（与设置表单同源；保存后写回插件配置并排队重启生效）"
+	out[#out + 1] = tr("# VNT client config (same source as the settings form; saving writes it back to the plugin config and queues a restart)")
 
 	for _, key in ipairs(TOML_EDIT_KEY_ORDER) do
 		local value = uci:get("vnt2", section, key)
@@ -605,43 +612,43 @@ function M.toml_parse_config(text)
 			local key, val = content:match("^([A-Za-z_][A-Za-z0-9_]*)%s*=%s*(.-)$")
 			val = val and trim(val) or ""
 			if not key or val == "" then
-				return nil, "第 " .. lineno .. " 行不是有效的 TOML 键值"
+				return nil, string.format(tr("Line %d is not a valid TOML key/value"), lineno)
 			end
 			if key == "no_tun" then
-				return nil, "已废弃键 no_tun：请改用 device_mode"
+				return nil, tr("Deprecated key no_tun: use device_mode instead")
 			end
 			if not (TOML_EDIT_STR_KEYS[key] or TOML_EDIT_LIST_KEYS[key]
 				or TOML_EDIT_BOOL_KEYS[key] or TOML_EDIT_NUM_KEYS[key]) then
-				unknown[#unknown + 1] = key .. " (第 " .. lineno .. " 行)"
+				unknown[#unknown + 1] = string.format(tr("%s (line %d)"), key, lineno)
 			elseif val:sub(1, 1) == "[" then
 				if val:sub(-1) ~= "]" then
-					return nil, "第 " .. lineno .. " 行数组未闭合"
+					return nil, string.format(tr("Line %d has an unclosed array"), lineno)
 				end
 				local items = toml_parse_array(val:sub(2, -2))
 				if not items then
-					return nil, "第 " .. lineno .. " 行数组格式无效"
+					return nil, string.format(tr("Line %d has an invalid array format"), lineno)
 				end
 				values[key] = items
 			elseif val == "true" or val == "false" then
 				if not TOML_EDIT_BOOL_KEYS[key] then
-					return nil, "第 " .. lineno .. " 行的键不接受布尔值"
+					return nil, string.format(tr("The key on line %d does not accept a boolean value"), lineno)
 				end
 				values[key] = (val == "true")
 			elseif val:sub(1, 1) == '"' then
 				if #val < 2 or val:sub(-1) ~= '"' then
-					return nil, "第 " .. lineno .. " 行字符串未闭合"
+					return nil, string.format(tr("Line %d has an unclosed string"), lineno)
 				end
 				if not TOML_EDIT_STR_KEYS[key] then
-					return nil, "第 " .. lineno .. " 行的键不接受字符串值"
+					return nil, string.format(tr("The key on line %d does not accept a string value"), lineno)
 				end
 				values[key] = toml_unquote(val:sub(2, -2))
 			elseif val:match("^%d+$") then
 				if not (TOML_EDIT_NUM_KEYS[key] or TOML_EDIT_STR_KEYS[key] or TOML_EDIT_LIST_KEYS[key]) then
-					return nil, "第 " .. lineno .. " 行的键不接受数值"
+					return nil, string.format(tr("The key on line %d does not accept a numeric value"), lineno)
 				end
 				values[key] = val
 			else
-				return nil, "第 " .. lineno .. " 行的值类型无效"
+				return nil, string.format(tr("Line %d has an invalid value type"), lineno)
 			end
 		end
 	end
@@ -699,32 +706,32 @@ end
 function M.toml_apply_to_uci(uci, values, do_commit)
 	local section = uci:get_first("vnt2", "vnt2_cli")
 	if not section then
-		return nil, "未找到 vnt2_cli 配置节"
+		return nil, tr("vnt2_cli config section not found")
 	end
 
 	if values.device_mode and values.device_mode ~= "no"
 		and values.device_mode ~= "tun" and values.device_mode ~= "tap" then
-		return nil, "device_mode 仅支持 no、tun、tap"
+		return nil, tr("device_mode only supports no, tun, tap")
 	end
 	if values.cert_mode and values.cert_mode ~= ""
 		and values.cert_mode ~= "skip" and values.cert_mode ~= "standard"
 		and not values.cert_mode:match("^finger:[0-9a-fA-F]+$") then
-		return nil, "cert_mode 仅支持 skip、standard 或 finger:指纹"
+		return nil, tr("cert_mode only supports skip, standard, or finger:<hash>")
 	end
 	if values.mtu then
 		local n = tonumber(values.mtu)
 		if not n or math.floor(n) ~= n or n < 1 or n > 65535 then
-			return nil, "mtu 必须为 1~65535 的整数"
+			return nil, tr("mtu must be an integer from 1 to 65535")
 		end
 	end
 	if values.tunnel_port then
 		local n = tonumber(values.tunnel_port)
 		if not n or n < 0 or n > 65535 then
-			return nil, "tunnel_port 必须为 0~65535 的整数"
+			return nil, tr("tunnel_port must be an integer from 0 to 65535")
 		end
 	end
 	if values.tunnel_addr and #values.tunnel_addr > 0 and values.tunnel_port then
-		return nil, "tunnel_addr 与 tunnel_port 互斥，不能同时填写"
+		return nil, tr("tunnel_addr and tunnel_port are mutually exclusive and cannot both be set")
 	end
 
 	-- Partial merge: only keys present in the text are considered, and only

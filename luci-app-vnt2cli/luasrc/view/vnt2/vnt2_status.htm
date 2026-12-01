@@ -2,6 +2,17 @@
 local dsp = require "luci.dispatcher"
 local status_url = dsp.build_url("admin", "vpn", "vnt2", "status")
 local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
+local msg_running = translate("Running")
+local msg_not_running = translate("Not running")
+local msg_colon = translate(": ")
+local msg_version_unknown = translate("Unknown (manual upload or non-plugin install)")
+local msg_up_to_date = translate("Up to date ")
+local msg_below_local = translate("Below target: local ")
+local msg_below_target = translate(" / target ")
+local msg_ctrl_unavailable = translate("(vnt2_ctrl unavailable)")
+local msg_online = translate(" online / ")
+local msg_total = translate(" total / ")
+local msg_query_failed = translate("Query failed")
 %>
 
 <style type="text/css">
@@ -98,55 +109,55 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 <div class="vnt2-status-wrap">
 	<fieldset class="cbi-section vnt2-card">
 		<h3>
-			运行状态
-			<span id="cli_status_badge" class="vnt2-badge vnt2-off">未运行</span>
+			<%:Running Status%>
+			<span id="cli_status_badge" class="vnt2-badge vnt2-off"><%:Not running%></span>
 		</h3>
 		<table>
-			<tr><td>运行时长</td><td id="cli_runtime">-</td></tr>
-			<tr><td>进程/PID</td><td id="cli_pid">-</td></tr>
-			<tr><td>CPU / 内存</td><td id="cli_usage">-</td></tr>
-			<tr><td>日志级别</td><td id="cli_log_level">-</td></tr>
-			<tr><td>本地版本</td><td id="cli_tag">-</td></tr>
-			<tr><td>目标版本</td><td id="cli_target_tag">-</td></tr>
-			<tr><td>版本比对</td><td id="cli_version_status">-</td></tr>
-			<tr><td>下载状态</td><td id="cli_download">-</td></tr>
-			<tr id="cli_start_error_row" style="display:none;"><td>最近启动错误</td><td id="cli_start_error">-</td></tr>
+			<tr><td><%:Uptime%></td><td id="cli_runtime">-</td></tr>
+			<tr><td><%:Process/PID%></td><td id="cli_pid">-</td></tr>
+			<tr><td><%:CPU / Memory%></td><td id="cli_usage">-</td></tr>
+			<tr><td><%:Log level%></td><td id="cli_log_level">-</td></tr>
+			<tr><td><%:Local version%></td><td id="cli_tag">-</td></tr>
+			<tr><td><%:Target version%></td><td id="cli_target_tag">-</td></tr>
+			<tr><td><%:Version comparison%></td><td id="cli_version_status">-</td></tr>
+			<tr><td><%:Download status%></td><td id="cli_download">-</td></tr>
+			<tr id="cli_start_error_row" style="display:none;"><td><%:Last start error%></td><td id="cli_start_error">-</td></tr>
 		</table>
 	</fieldset>
 
 	<fieldset class="cbi-section vnt2-card">
-		<h3>虚拟网络 <span id="ctrl_state_note" style="font-size:13px; font-weight:400; color:#888;"></span></h3>
+		<h3><%:Virtual network%> <span id="ctrl_state_note" style="font-size:13px; font-weight:400; color:#888;"></span></h3>
 		<table>
-			<tr><td>服务器</td><td id="ctrl_server">-</td></tr>
-			<tr><td>最近连接</td><td id="ctrl_last_connected">-</td></tr>
-			<tr><td>设备名称</td><td id="ctrl_name">-</td></tr>
-			<tr><td>设备 ID</td><td id="ctrl_device_id">-</td></tr>
-			<tr><td>虚拟 IP</td><td id="ctrl_ip">-</td></tr>
-			<tr><td>节点数</td><td id="ctrl_clients_summary">-</td></tr>
-			<tr><td>NAT 类型</td><td id="ctrl_nat_type">-</td></tr>
-			<tr><td>公网 IPv4</td><td id="ctrl_public_ipv4">-</td></tr>
+			<tr><td><%:Server%></td><td id="ctrl_server">-</td></tr>
+			<tr><td><%:Last connection%></td><td id="ctrl_last_connected">-</td></tr>
+			<tr><td><%:Device name%></td><td id="ctrl_name">-</td></tr>
+			<tr><td><%:Device ID%></td><td id="ctrl_device_id">-</td></tr>
+			<tr><td><%:Virtual IP%></td><td id="ctrl_ip">-</td></tr>
+			<tr><td><%:Nodes%></td><td id="ctrl_clients_summary">-</td></tr>
+			<tr><td><%:NAT type%></td><td id="ctrl_nat_type">-</td></tr>
+			<tr><td><%:Public IPv4%></td><td id="ctrl_public_ipv4">-</td></tr>
 			<tr><td>IPv6</td><td id="ctrl_public_ipv6">-</td></tr>
 		</table>
 	</fieldset>
 
 	<div id="vnt2_lists_hint" class="vnt2-lists-hint" style="display:none;">
-		客户端未运行，启动后此处展示节点与路由列表。
+		<%:Client is not running. Node and route lists will appear here after it starts.%>
 	</div>
 
 	<fieldset class="cbi-section vnt2-card" id="vnt2_clients_card" style="display:none;">
-		<h3>节点列表</h3>
+		<h3><%:Node list%></h3>
 		<div class="vnt2-log-toolbar">
-			<label><input type="checkbox" id="ctrl_clients_refresh" checked="checked" /> <%:自动刷新%></label>
-			<input class="cbi-button" type="button" onclick="fetchCtrlText('clients')" value="<%:立即刷新%>" />
+			<label><input type="checkbox" id="ctrl_clients_refresh" checked="checked" /> <%:Auto refresh%></label>
+			<input class="cbi-button" type="button" onclick="fetchCtrlText('clients')" value="<%:Refresh now%>" />
 		</div>
 		<pre class="vnt2-pre" id="ctrl_clients_text">-</pre>
 	</fieldset>
 
 	<fieldset class="cbi-section vnt2-card" id="vnt2_routes_card" style="display:none;">
-		<h3>路由列表</h3>
+		<h3><%:Route list%></h3>
 		<div class="vnt2-log-toolbar">
-			<label><input type="checkbox" id="ctrl_route_refresh" checked="checked" /> <%:自动刷新%></label>
-			<input class="cbi-button" type="button" onclick="fetchCtrlText('route')" value="<%:立即刷新%>" />
+			<label><input type="checkbox" id="ctrl_route_refresh" checked="checked" /> <%:Auto refresh%></label>
+			<input class="cbi-button" type="button" onclick="fetchCtrlText('route')" value="<%:Refresh now%>" />
 		</div>
 		<pre class="vnt2-pre" id="ctrl_route_text">-</pre>
 	</fieldset>
@@ -182,7 +193,7 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 		var node = byId(id);
 		if (!node) return;
 		node.className = "vnt2-badge " + (running ? "vnt2-on" : "vnt2-off");
-		node.innerHTML = running ? "运行中" : "未运行";
+		node.innerHTML = running ? <%=string.format("%q", msg_running)%> : <%=string.format("%q", msg_not_running)%>;
 	}
 
 	function setHtml(id, value) {
@@ -195,7 +206,7 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 	function stateText(obj) {
 		if (!obj || !obj.state) return "-";
 		var out = text(obj.state);
-		if (obj.message) out += "：" + text(obj.message);
+		if (obj.message) out += <%=string.format("%q", msg_colon)%> + text(obj.message);
 		return out;
 	}
 
@@ -204,12 +215,12 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 		var tag = data.cli_tag || "";
 		var target = data.cli_target_tag || "";
 		if (tag === "") {
-			return "未知（手动上传或非插件安装）";
+			return <%=string.format("%q", msg_version_unknown)%>;
 		}
 		if (tag === target) {
-			return "已是最新 " + escapeHtml(tag);
+			return <%=string.format("%q", msg_up_to_date)%> + escapeHtml(tag);
 		}
-		return "低于目标：本地 " + escapeHtml(tag) + " / 目标 " + escapeHtml(target);
+		return <%=string.format("%q", msg_below_local)%> + escapeHtml(tag) + <%=string.format("%q", msg_below_target)%> + escapeHtml(target);
 	}
 
 	function checked(id) {
@@ -232,7 +243,7 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 		setListsVisible(running);
 
 		setHtml("cli_runtime", text(data.cli_runtime));
-		setHtml("cli_pid", running ? ("PID " + text(data.cli_pid)) : "未运行");
+		setHtml("cli_pid", running ? ("PID " + text(data.cli_pid)) : <%=string.format("%q", msg_not_running)%>);
 		setHtml("cli_usage", [text(data.cli_cpu, "0"), text(data.cli_ram, "0 MB")].join(" / "));
 		setHtml("cli_log_level", text(data.log_level));
 		setHtml("cli_tag", text(data.cli_tag));
@@ -253,7 +264,7 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 		var info = data.ctrl_info;
 		var note = byId("ctrl_state_note");
 		if (note) {
-			note.textContent = data.ctrl_available ? "" : "（vnt2_ctrl 不可用）";
+			note.textContent = data.ctrl_available ? "" : <%=string.format("%q", msg_ctrl_unavailable)%>;
 		}
 		if (info) {
 			var server = info.server || "-";
@@ -266,7 +277,7 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 			setHtml("ctrl_device_id", text(info.device_id));
 			setHtml("ctrl_ip", text(info.ip));
 			setHtml("ctrl_clients_summary",
-				text(info.online_clients, "0") + " 在线 / " + text(info.total_clients, "0") + " 总数 / " +
+				text(info.online_clients, "0") + <%=string.format("%q", msg_online)%> + text(info.total_clients, "0") + <%=string.format("%q", msg_total)%> +
 				text(info.p2p_clients, "0") + " P2P");
 			setHtml("ctrl_nat_type", text(info.nat_type));
 			setHtml("ctrl_public_ipv4", text(info.public_ipv4));
@@ -292,7 +303,7 @@ local ctrl_query_url = dsp.build_url("admin", "vpn", "vnt2", "ctrl_query")
 			if (data && data.ok) {
 				node.textContent = data.text || "";
 			} else {
-				node.textContent = (data && data.error) ? data.error : "查询失败";
+				node.textContent = (data && data.error) ? data.error : <%=string.format("%q", msg_query_failed)%>;
 			}
 		});
 	}

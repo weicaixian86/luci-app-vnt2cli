@@ -44,10 +44,10 @@ local list_options = {}
 -- form fields still carry the old UCI values and would undo the edit.
 local text_changed_keys = {}
 
--- Bumped whenever the save path changes. Every form save logs it, so a report
--- can be matched against the code that produced it instead of guessing which
--- build the device is running.
-local FORM_BUILD = "2026-10-13.12"
+-- Bumped whenever the form save path or its audit log format changes. Every
+-- form save logs it, so a report can be matched against the code that produced
+-- it instead of guessing which build the device is running.
+local FORM_BUILD = "2026-12-01.1"
 
 -- Audit trail for config mutations: when a populated list gets cleared the
 -- running log records who did it, so silent losses are diagnosable.
@@ -153,7 +153,7 @@ local function add_file_upload_handler(note_options)
 			upload_rejected = false
 			fd = nixio.open(staged_path, "w")
 			if not fd then
-				set_note(translate("错误：无法创建上传暂存文件"))
+				set_note(translate("Error: unable to create upload staging file"))
 				return
 			end
 		end
@@ -165,7 +165,7 @@ local function add_file_upload_handler(note_options)
 				fd:close()
 				fd = nil
 				fs.remove(staged_path)
-				set_note(translate("错误：上传文件超过 256 MiB 限制"))
+				set_note(translate("Error: upload exceeds the 256 MiB limit"))
 			else
 				fd:write(chunk)
 			end
@@ -181,7 +181,7 @@ local function add_file_upload_handler(note_options)
 
 			if not fs.chmod(staged_path, "0600") then
 				fs.remove(staged_path)
-				set_note(translate("错误：无法保护上传暂存文件"))
+				set_note(translate("Error: unable to secure upload staging file"))
 				return
 			end
 
@@ -194,11 +194,11 @@ local function add_file_upload_handler(note_options)
 			)
 			if not write_atomic(UPLOAD_PENDING_FILE, marker) then
 				fs.remove(staged_path)
-				set_note(translate("错误：无法排队后台上传任务"))
+				set_note(translate("Error: unable to queue background upload task"))
 				return
 			end
 
-			set_note(translate("上传文件已接收并进入后台处理队列，请查看运行日志获取安装结果。"))
+			set_note(translate("The uploaded file has been accepted and queued for background processing; check the runtime log for the installation result."))
 		end
 	end)
 end
@@ -206,7 +206,7 @@ end
 local function validate_nonempty(self, value)
 	value = trim(value)
 	if value == "" then
-		return nil, translate("该字段不能为空")
+		return nil, translate("This field cannot be empty")
 	end
 	return value
 end
@@ -263,9 +263,9 @@ end
 local function audit_value(option, value)
 	if option == "password" or option == "subscription" then
 		if option_is_empty(value) then
-			return "空"
+			return translate("empty")
 		end
-		return "已设置(" .. #tostring(type(value) == "table" and (value[1] or "") or value) .. ")"
+		return string.format(translate("set (%d)"), #tostring(type(value) == "table" and (value[1] or "") or value))
 	end
 	if type(value) == "table" then
 		return "[" .. table.concat(normalized_list_values(value), "|") .. "]"
@@ -298,12 +298,12 @@ local function validate_server_item(value, allow_udp)
 		if scheme ~= "quic" and scheme ~= "tcp" and scheme ~= "wss" and scheme ~= "dynamic"
 			and not (allow_udp and scheme == "udp") then
 			if allow_udp then
-				return nil, translate("直连节点地址协议仅支持 tcp、udp 或 dynamic")
+				return nil, translate("Direct-connect peer address protocol only supports tcp, udp or dynamic")
 			end
-			return nil, translate("服务器地址协议仅支持 quic、tcp、wss 或 dynamic")
+			return nil, translate("Server address protocol only supports quic, tcp, wss or dynamic")
 		end
 		if scheme == "dynamic" then
-			return value:match("^dynamic://.+$") and value or nil, translate("dynamic 地址不能为空")
+			return value:match("^dynamic://.+$") and value or nil, translate("dynamic address cannot be empty")
 		end
 		address = value:gsub("^[a-zA-Z][a-zA-Z0-9+.-]*://", "")
 	end
@@ -314,7 +314,7 @@ local function validate_server_item(value, allow_udp)
 		return value
 	end
 
-	return nil, translate("地址格式错误，支持 host:port、IPv4:port、[IPv6]:port 或 quic://host:port 等格式")
+	return nil, translate("Invalid address format; supported formats include host:port, IPv4:port, [IPv6]:port or quic://host:port")
 end
 
 local function validate_peer_address(self, value)
@@ -471,7 +471,7 @@ local function validate_cidr(value)
 		return value
 	end
 
-	return nil, translate("CIDR 格式错误，例如 10.26.0.0/24")
+	return nil, translate("Invalid CIDR format, for example 10.26.0.0/24")
 end
 
 local function ipv4_network_key(value)
@@ -494,7 +494,7 @@ local function validate_turn_item(value)
 	end
 	local target, relay = value:match("^([^,]+),([^,]+)$")
 	if not target or not relay or not is_ipv4_or_cidr(target) or not is_ipv4(trim(relay)) then
-		return nil, translate("格式错误，应为目标 IP/CIDR,转发服务器 IPv4 地址")
+		return nil, translate("Invalid format; expected target IP/CIDR,relay server IPv4 address")
 	end
 	return value
 end
@@ -506,11 +506,11 @@ local function validate_punch_model_item(value)
 	end
 	local target, modes = value:match("^([^,]+),(.+)$")
 	if not target or not is_ipv4_or_cidr(target) then
-		return nil, translate("格式错误，应为目标 IP/CIDR,IPv4Tcp,IPv4Udp 等打洞模式")
+		return nil, translate("Invalid format; expected target IP/CIDR,IPv4Tcp,IPv4Udp and other punch modes")
 	end
 	for mode in modes:gmatch("[^,]+") do
 		if mode ~= "IPv4Tcp" and mode ~= "IPv4Udp" and mode ~= "IPv6Tcp" and mode ~= "IPv6Udp" then
-			return nil, translate("打洞模式仅支持 IPv4Tcp、IPv4Udp、IPv6Tcp、IPv6Udp")
+			return nil, translate("Punch modes only support IPv4Tcp, IPv4Udp, IPv6Tcp, IPv6Udp")
 		end
 	end
 	return value
@@ -525,15 +525,15 @@ local function validate_subnet_mapping_item(value)
 	local first, second = value:match("^([^,]+),([^,]+)$")
 	if not first or not second
 		or not validate_cidr(first) or not validate_cidr(second) then
-		return nil, translate("格式错误，应为映射 CIDR,实际 CIDR")
+		return nil, translate("Invalid format; expected mapped CIDR,actual CIDR")
 	end
 	local _, mapped_prefix = first:match("^(%d+%.%d+%.%d+%.%d+)/(%d+)$")
 	local _, actual_prefix = second:match("^(%d+%.%d+%.%d+%.%d+)/(%d+)$")
 	if tonumber(mapped_prefix) ~= tonumber(actual_prefix) then
-		return nil, translate("映射 CIDR 与实际 CIDR 的前缀长度必须相同")
+		return nil, translate("Mapped CIDR and actual CIDR must have the same prefix length")
 	end
 	if ipv4_network_key(first) == ipv4_network_key(second) then
-		return nil, translate("映射网段与实际网段不能相同")
+		return nil, translate("Mapped subnet and actual subnet cannot be the same")
 	end
 	return value
 end
@@ -556,10 +556,10 @@ local function validate_subnet_mapping(self, value)
 		local mapped_key = ipv4_network_key(mapped)
 		local actual_key = ipv4_network_key(actual)
 		if mapped_to_actual[mapped_key] and mapped_to_actual[mapped_key] ~= actual_key then
-			return nil, translate("存在冲突的映射网段")
+			return nil, translate("Conflicting mapped subnet exists")
 		end
 		if actual_to_mapped[actual_key] and actual_to_mapped[actual_key] ~= mapped_key then
-			return nil, translate("存在冲突的实际网段映射")
+			return nil, translate("Conflicting actual subnet mapping exists")
 		end
 		mapped_to_actual[mapped_key] = actual_key
 		actual_to_mapped[actual_key] = mapped_key
@@ -593,7 +593,7 @@ local function validate_input_rule_item(value)
 		return value
 	end
 	if not value:match("^[^,]+,%s*%d+%.%d+%.%d+%.%d+$") then
-		return nil, translate("格式错误，应为 CIDR,目标虚拟IP，例如 192.168.1.0/24,10.26.0.2")
+		return nil, translate("Invalid format; expected CIDR,target virtual IP, for example 192.168.1.0/24,10.26.0.2")
 	end
 	return value
 end
@@ -604,7 +604,7 @@ local function validate_port_mapping_item(value)
 		return value
 	end
 	if not value:match("^[%w]+://.+%-.+%-.+$") then
-		return nil, translate("格式错误，应为 协议://本地监听地址-目标虚拟IP-目标映射地址")
+		return nil, translate("Invalid format; expected protocol://local listen address-target virtual IP-target mapped address")
 	end
 	return value
 end
@@ -617,7 +617,7 @@ local function validate_cert_mode(self, value)
 	if value == "skip" or value == "standard" or value:match("^finger:[0-9a-fA-F]+$") then
 		return value
 	end
-	return nil, translate("证书验证模式仅支持 skip、standard 或 finger:指纹")
+	return nil, translate("Certificate verification mode only supports skip, standard or finger:fingerprint")
 end
 
 local function validate_stun_item(value)
@@ -629,14 +629,14 @@ local function validate_stun_item(value)
 	local host, port = value:match("^(.+):(%d+)$")
 	if host then
 		if tonumber(port) < 1 or tonumber(port) > 65535 then
-			return nil, translate("STUN 地址端口必须为 1~65535")
+			return nil, translate("STUN address port must be 1~65535")
 		end
 	else
 		host = value
 	end
 
 	if not is_ipv4(host) and not is_ipv6(host) and not is_domain(host) then
-		return nil, translate("STUN 地址必须为域名、IPv4 或 IPv6 地址，可带端口")
+		return nil, translate("STUN address must be a domain name, IPv4 or IPv6 address, optionally with a port")
 	end
 	return value
 end
@@ -757,22 +757,14 @@ local function bind_list_option(option)
 		end
 
 		local function list_parse_audit(decision, extra)
-			config_audit("列表解析 " .. tostring(self.option)
-				.. " [" .. decision .. "]"
-				.. " hyd=" .. tostring(hyd)
-				.. " values=" .. #values
-				.. " stored=" .. #stored
-				.. " present=" .. tostring(present)
-				.. " diag=" .. tostring(diag)
-				.. " post=" .. dump_post_keys(self.map, cbid)
-				.. (extra or ""))
+			config_audit(string.format(translate("List parse %s [%s] hyd=%s values=%d stored=%d present=%s diag=%s post=%s%s"), tostring(self.option), decision, tostring(hyd), #values, #stored, tostring(present), tostring(diag), dump_post_keys(self.map, cbid), extra or ""))
 		end
 
 		-- The editor textarea merged this list first (in m.on_parse); the
 		-- rendered form widget still carries the old stored items, so parsing
 		-- it would overwrite the text edit. Skip the form and keep the edit.
 		if text_changed_keys[self.option] then
-			list_parse_audit("文本已改跳过", "，保留编辑配置的值")
+			list_parse_audit(translate("text changed, skip"), translate(", keep the edited configuration value"))
 			return nil
 		end
 
@@ -781,18 +773,17 @@ local function bind_list_option(option)
 			-- list verbatim. Empty authoritative lists are allowed because the
 			-- JS only sets hyd=1 when the widget really took over.
 			values = split_posted_values(self.map:formvalue(cbid .. ".__values"))
-			list_parse_audit("widget 接管", "，使用 __values=" .. #values)
+			list_parse_audit(translate("widget took over"), string.format(translate(", using __values=%d"), #values))
 			authorized_clear[self.option] = true
 		elseif #values == 0 and #stored > 0 and not present then
-			list_parse_audit("保留原值")
+			list_parse_audit(translate("keep original values"))
 			return nil
 		end
 
 		if #values == 0 then
 			authorized_clear[self.option] = true
 			if #stored > 0 then
-				config_audit("用户清空了 " .. tostring(self.option)
-					.. "（原有 " .. #stored .. " 项，hyd=" .. tostring(hyd) .. "）")
+				config_audit(string.format(translate("User cleared %s (had %d items, hyd=%s)"), tostring(self.option), #stored, tostring(hyd)))
 			end
 		end
 
@@ -816,12 +807,12 @@ local function bind_list_option(option)
 			if not same_list(current, result) then
 				self:write(section, result)
 				self.section.changed = true
-				list_parse_audit("写入", "，新值=" .. dump_posted(result))
+				list_parse_audit(translate("write"), string.format(translate(", new value=%s"), dump_posted(result)))
 			end
 		elseif #current > 0 then
 			self:remove(section)
 			self.section.changed = true
-			list_parse_audit("删除", "，清空原 " .. #current .. " 项")
+			list_parse_audit(translate("delete"), string.format(translate(", cleared original %d items"), #current))
 		end
 	end
 end
@@ -892,14 +883,14 @@ local function keep_absent_options(section)
 end
 
 local function bind_download_mirror(option)
-	option:value("auto", translate("自动"))
+	option:value("auto", translate("Auto"))
 	option:value("gh-proxy", "gh-proxy")
 	option:value("github", "GitHub")
 	-- Keep legacy values visible for existing UCI configurations; init normalizes them.
 	option:value("gitee", "Gitee")
 	option:value("gitlab", "GitLab")
 	option:value("cloudflare", "Cloudflare R2")
-	option:value("custom", translate("自定义"))
+	option:value("custom", translate("Custom"))
 	option.default = "auto"
 	option.rmempty = false
 end
@@ -910,10 +901,10 @@ local function bind_custom_download_mirror(option, mirror_option)
 	option.validate = function(self, value)
 		value = trim(value)
 		if value == "" then
-			return nil, translate("选择自定义镜像源时必须填写镜像源地址")
+			return nil, translate("A mirror URL is required when a custom mirror source is selected")
 		end
 		if not value:match("^https?://[^%s]+/?$") then
-			return nil, translate("自定义镜像源地址必须以 http:// 或 https:// 开头，且不能包含空格")
+			return nil, translate("The custom mirror URL must start with http:// or https:// and must not contain spaces")
 		end
 		return value
 	end
@@ -925,26 +916,26 @@ local w = m:section(TypedSection, "vnt2_cli")
 w.anonymous = true
 w.addremove = false
 
-w:tab("general", translate("基本设置"))
-w:tab("device", translate("设备与网卡"))
-w:tab("tunnel", translate("传输与隧道"))
-w:tab("forward", translate("子网与转发"))
-w:tab("security", translate("安全"))
-w:tab("edit", translate("编辑配置"))
-w:tab("upload", translate("上传程序"))
+w:tab("general", translate("Basic Settings"))
+w:tab("device", translate("Device and NIC"))
+w:tab("tunnel", translate("Transport and Tunnel"))
+w:tab("forward", translate("Subnet and Forwarding"))
+w:tab("security", translate("Security"))
+w:tab("edit", translate("Edit Config"))
+w:tab("upload", translate("Upload Program"))
 
-local enabled = w:taboption("general", Flag, "enabled", translate("启用客户端"))
+local enabled = w:taboption("general", Flag, "enabled", translate("Enable Client"))
 enabled.rmempty = false
 enabled.default = "0"
-enabled.description = translate("启用后插件将本页配置导出为唯一运行配置并启动 vnt2_cli；保存应用由后台 worker 完成重启")
+enabled.description = translate("When enabled, the plugin exports this page's configuration as the sole runtime config and starts vnt2_cli; save & apply restarts it via a background worker")
 enabled.write = function(self, section, value)
 	self.map.uci:set(self.map.config, section, self.option, value)
 end
 
-local network_code = w:taboption("general", Value, "network_code", translate("网络编号"))
+local network_code = w:taboption("general", Value, "network_code", translate("Network Code"))
 network_code.placeholder = "your_network_code"
 network_code.rmempty = true
-network_code.description = translate("相同网络编号的设备会组在同一个虚拟网；与订阅链接至少填写其一")
+network_code.description = translate("Devices with the same network code join the same virtual network; fill in at least one of network code and subscription URL")
 network_code.validate = function(self, value)
 	value = trim(value)
 	if value ~= "" then
@@ -953,13 +944,13 @@ network_code.validate = function(self, value)
 	if trim(current_option(self, "subscription")) ~= "" then
 		return value
 	end
-	return nil, translate("网络编号与订阅链接至少填写其一")
+	return nil, translate("Fill in at least one of network code and subscription URL")
 end
 
-local subscription = w:taboption("general", Value, "subscription", translate("订阅链接"))
+local subscription = w:taboption("general", Value, "subscription", translate("Subscription URL"))
 subscription.placeholder = "vnt2://join/2/..."
 subscription.rmempty = true
-subscription.description = translate("服务端签发的配置源；本页显式填写的同名字段仍覆盖订阅下发值")
+subscription.description = translate("Configuration source issued by the server; fields explicitly set on this page still override values delivered by the subscription")
 cbi_options.subscription = subscription
 subscription.validate = function(self, value)
 	value = trim(value)
@@ -967,97 +958,97 @@ subscription.validate = function(self, value)
 		if trim(current_option(self, "network_code")) ~= "" then
 			return value
 		end
-		return nil, translate("网络编号与订阅链接至少填写其一")
+		return nil, translate("Fill in at least one of network code and subscription URL")
 	end
 	if not value:match("^vnt2://.+") then
-		return nil, translate("订阅链接必须以 vnt2:// 开头")
+		return nil, translate("Subscription URL must start with vnt2://")
 	end
 	return value
 end
 
-local server = w:taboption("general", DynamicList, "server", translate("服务器地址"))
+local server = w:taboption("general", DynamicList, "server", translate("Server Address"))
 server.placeholder = "quic://1.2.3.4:29872"
-server.description = translate("支持 quic/tcp/wss/dynamic 协议；留空且填写固定虚拟 IP 时为无服务器模式")
+server.description = translate("Supports quic/tcp/wss/dynamic protocols; leave empty and set a fixed virtual IP for serverless mode")
 bind_dynamiclist(server)
 server.validate = validate_server
 
-local peer_address = w:taboption("general", DynamicList, "peer_address", translate("可直连节点"))
+local peer_address = w:taboption("general", DynamicList, "peer_address", translate("Direct-Connect Peers"))
 peer_address.placeholder = "1.2.3.4:29873"
-peer_address.description = translate("支持 ip:port、tcp://、udp:// 或 dynamic://；地址端口应为对端隧道监听端口")
+peer_address.description = translate("Supports ip:port, tcp://, udp:// or dynamic://; the address port should be the peer's tunnel listen port")
 bind_dynamiclist(peer_address)
 peer_address.validate = validate_peer_address
 
-local turn_rules = w:taboption("general", DynamicList, "turn", translate("优先中转"))
+local turn_rules = w:taboption("general", DynamicList, "turn", translate("Preferred Relay"))
 turn_rules.placeholder = "10.26.0.0/24,10.26.0.2"
-turn_rules.description = translate("指定目标 IP/网段的优先中转虚拟 IP，每项格式 目标,中转IP；命中目标不参与打洞")
+turn_rules.description = translate("Virtual IP of the preferred relay for the specified target IP/subnet; each item is target,relay IP; matching targets do not participate in punching")
 bind_dynamiclist(turn_rules)
 turn_rules.validate = validate_dynamic_items(validate_turn_item)
 
-local punch_model = w:taboption("general", DynamicList, "punch_model", translate("打洞模式规则"))
+local punch_model = w:taboption("general", DynamicList, "punch_model", translate("Punch Mode Rules"))
 punch_model.placeholder = "10.26.0.2,IPv4Udp"
-punch_model.description = translate("指定目标 IP/网段允许的打洞方式，每项格式 目标,模式[,模式...]；模式为 IPv4Tcp、IPv4Udp、IPv6Tcp、IPv6Udp")
+punch_model.description = translate("Allowed punch methods for the specified target IP/subnet; each item is target,mode[,mode...]; modes are IPv4Tcp, IPv4Udp, IPv6Tcp, IPv6Udp")
 bind_dynamiclist(punch_model)
 punch_model.validate = validate_dynamic_items(validate_punch_model_item)
 
-local ctrl_port = w:taboption("general", Value, "ctrl_port", translate("控制端口"))
+local ctrl_port = w:taboption("general", Value, "ctrl_port", translate("Control Port"))
 ctrl_port.placeholder = "11233"
 ctrl_port.datatype = "port"
-ctrl_port.description = translate("vnt2_cli 控制服务仅监听 127.0.0.1，运行信息页通过 vnt2_ctrl 查询运行状态")
+ctrl_port.description = translate("The vnt2_cli control service only listens on 127.0.0.1; the runtime info page queries status via vnt2_ctrl")
 
-local vnt2_cli_bin = w:taboption("general", Value, "vnt2_cli_bin", translate("vnt2_cli 程序路径"))
+local vnt2_cli_bin = w:taboption("general", Value, "vnt2_cli_bin", translate("vnt2_cli Binary Path"))
 vnt2_cli_bin.placeholder = "/usr/bin/vnt2_cli"
 vnt2_cli_bin.validate = validate_nonempty
 
-local log_level = w:taboption("general", ListValue, "log_level", translate("日志级别"))
+local log_level = w:taboption("general", ListValue, "log_level", translate("Log Level"))
 for _, lv in ipairs({ "error", "warn", "info", "debug", "trace" }) do
 	log_level:value(lv, lv)
 end
 log_level.default = "info"
 
-local download_mirror = w:taboption("general", ListValue, "download_mirror", translate("下载镜像源"))
+local download_mirror = w:taboption("general", ListValue, "download_mirror", translate("Download Mirror"))
 bind_download_mirror(download_mirror)
-local custom_download_mirror = w:taboption("general", Value, "custom_download_mirror", translate("自定义镜像地址"))
+local custom_download_mirror = w:taboption("general", Value, "custom_download_mirror", translate("Custom Mirror URL"))
 bind_custom_download_mirror(custom_download_mirror, "download_mirror")
 
-local upx_compress = w:taboption("general", Flag, "upx_compress", translate("启用 UPX 压缩"))
+local upx_compress = w:taboption("general", Flag, "upx_compress", translate("Enable UPX Compression"))
 upx_compress.rmempty = false
 upx_compress.default = "0"
-upx_compress.description = translate("下载与手动上传的二进制程序在装入 /usr/bin 前使用 UPX 压缩，显著节省路由器存储空间（默认关闭；部分老旧内核如遇到问题可保持关闭）")
+upx_compress.description = translate("Binaries downloaded or manually uploaded are compressed with UPX before installation into /usr/bin, significantly saving router storage (disabled by default; keep it off if problems occur on older kernels)")
 
-local device_mode = w:taboption("device", ListValue, "device_mode", translate("虚拟网卡模式"))
-device_mode:value("tun", translate("tun（三层网卡）"))
-device_mode:value("tap", translate("tap（二层网卡）"))
-device_mode:value("no", translate("no（无虚拟网卡）"))
+local device_mode = w:taboption("device", ListValue, "device_mode", translate("Virtual NIC Mode"))
+device_mode:value("tun", translate("tun (layer 3 NIC)"))
+device_mode:value("tap", translate("tap (layer 2 NIC)"))
+device_mode:value("no", translate("no (no virtual NIC)"))
 device_mode.default = "tun"
 device_mode.rmempty = false
-device_mode.description = translate("TUN/TAP 模式下插件自动同步 VNT2 网络接口与防火墙区域")
+device_mode.description = translate("In TUN/TAP mode the plugin automatically syncs the VNT2 network interface and firewall zone")
 
-local tun_name = w:taboption("device", Value, "tun_name", translate("虚拟网卡名称"))
+local tun_name = w:taboption("device", Value, "tun_name", translate("Virtual NIC Name"))
 tun_name.placeholder = "vnt-tun"
 tun_name.rmempty = true
 
-local virtual_ip = w:taboption("device", Value, "ip", translate("固定虚拟 IP"))
+local virtual_ip = w:taboption("device", Value, "ip", translate("Fixed Virtual IP"))
 virtual_ip.placeholder = "10.26.0.2/24"
 virtual_ip.rmempty = true
-virtual_ip.description = translate("IP 或 CIDR（纯 IP 默认 /24）；无服务器或多服务器时必填")
+virtual_ip.description = translate("IP or CIDR (a bare IP defaults to /24); required in serverless or multi-server mode")
 virtual_ip.validate = validate_virtual_ip
 
-local device_name = w:taboption("device", Value, "device_name", translate("设备名称"))
+local device_name = w:taboption("device", Value, "device_name", translate("Device Name"))
 device_name.rmempty = true
-device_name.description = translate("留空时默认读取路由器主机名")
+device_name.description = translate("When empty, the router hostname is used by default")
 
-local device_id = w:taboption("device", Value, "device_id", translate("设备 ID"))
+local device_id = w:taboption("device", Value, "device_id", translate("Device ID"))
 device_id.rmempty = true
-device_id.description = translate("留空时使用自动生成的持久化设备 ID（/etc/machine-id）")
+device_id.description = translate("When empty, an automatically generated persistent device ID (/etc/machine-id) is used")
 
-local outbound_interface = w:taboption("device", Value, "outbound_interface", translate("出口网卡"))
+local outbound_interface = w:taboption("device", Value, "outbound_interface", translate("Outbound Interface"))
 outbound_interface.rmempty = true
-outbound_interface.description = translate("绑定对外通信 Socket 的出口网卡名称，可选")
+outbound_interface.description = translate("Name of the outbound interface bound to external communication sockets; optional")
 
 local mtu = w:taboption("device", Value, "mtu", translate("MTU"))
 mtu.placeholder = "1400"
 mtu.rmempty = true
-mtu.validate = validate_uint_range(1, 65535, "MTU 必须为 1~65535 的整数")
+mtu.validate = validate_uint_range(1, 65535, "MTU must be an integer from 1~65535")
 
 local function add_flag(tab, name, label, description)
 	local flag = w:taboption(tab, Flag, name, label)
@@ -1072,19 +1063,19 @@ local function add_flag(tab, name, label, description)
 	return flag
 end
 
-add_flag("tunnel", "rtx", "启用 quic 优化传输", nil)
-add_flag("tunnel", "compress", "启用 LZ4 压缩", nil)
-add_flag("tunnel", "fec", "启用 FEC 前向纠错", "损失一定带宽提升网络稳定性")
-add_flag("tunnel", "no_punch", "关闭自动 P2P 打洞", "显式直连节点地址仍可连接")
-add_flag("tunnel", "no_broadcast", "关闭虚拟网广播/组播转发", nil)
-add_flag("tunnel", "auto_sync_subnet", "自动同步出口子网", "自动获取并应用其他在线节点上报的出口子网")
-add_flag("tunnel", "no_nat", "关闭 VNT2 内置 NAT", "开启后 VNT2 防火墙区域 masq=0 并开启系统 IPv4 转发；关闭（默认）时 masq=1")
-add_flag("tunnel", "allow_ikev2", "允许与 IKEv2 客户端通信", nil)
-add_flag("tunnel", "allow_wireguard", "允许与 WireGuard 客户端通信", nil)
+add_flag("tunnel", "rtx", translate("Enable quic optimized transport"), nil)
+add_flag("tunnel", "compress", translate("Enable LZ4 compression"), nil)
+add_flag("tunnel", "fec", translate("Enable FEC forward error correction"), "Consumes some bandwidth to improve network stability")
+add_flag("tunnel", "no_punch", translate("Disable automatic P2P punching"), "Explicit direct-connect peer addresses can still connect")
+add_flag("tunnel", "no_broadcast", translate("Disable virtual network broadcast/multicast forwarding"), nil)
+add_flag("tunnel", "auto_sync_subnet", translate("Automatically sync outbound subnets"), "Automatically fetch and apply outbound subnets reported by other online nodes")
+add_flag("tunnel", "no_nat", translate("Disable VNT2 built-in NAT"), "When enabled, the VNT2 firewall zone has masq=0 and system IPv4 forwarding is enabled; when disabled (default), masq=1")
+add_flag("tunnel", "allow_ikev2", translate("Allow communication with IKEv2 clients"), nil)
+add_flag("tunnel", "allow_wireguard", translate("Allow communication with WireGuard clients"), nil)
 
-local tunnel_addr = w:taboption("tunnel", DynamicList, "tunnel_addr", translate("P2P 隧道监听地址"))
+local tunnel_addr = w:taboption("tunnel", DynamicList, "tunnel_addr", translate("P2P Tunnel Listen Address"))
 tunnel_addr.placeholder = "192.168.1.10:29873"
-tunnel_addr.description = translate("IPv4 与 IPv6 各最多一个且必须使用相同端口；与旧版隧道端口互斥")
+tunnel_addr.description = translate("At most one IPv4 and one IPv6 address, both must use the same port; mutually exclusive with the legacy tunnel port")
 bind_dynamiclist(tunnel_addr)
 tunnel_addr.validate = function(self, value)
 	local values = normalized_list_values(value)
@@ -1112,20 +1103,20 @@ tunnel_addr.validate = function(self, value)
 			ipv6 = nil
 		end
 		if not port or port < 0 or port > 65535 or (not ipv4 and not ipv6) then
-			return nil, translate("隧道地址必须为 IPv4:port 或 [IPv6]:port，端口 0 表示自动分配")
+			return nil, translate("Tunnel address must be IPv4:port or [IPv6]:port; port 0 means automatic allocation")
 		end
 		if common_port and common_port ~= port then
-			return nil, translate("所有隧道地址必须使用相同端口")
+			return nil, translate("All tunnel addresses must use the same port")
 		end
 		common_port = port
 		if ipv4 then
 			if seen_ipv4 then
-				return nil, translate("隧道地址每种 IP 地址族最多填写一个地址")
+				return nil, translate("Only one tunnel address per IP address family is allowed")
 			end
 			seen_ipv4 = true
 		else
 			if seen_ipv6 then
-				return nil, translate("隧道地址每种 IP 地址族最多填写一个地址")
+				return nil, translate("Only one tunnel address per IP address family is allowed")
 			end
 			seen_ipv6 = true
 		end
@@ -1135,44 +1126,44 @@ tunnel_addr.validate = function(self, value)
 	return #result > 0 and result or value
 end
 
-local tunnel_port = w:taboption("tunnel", Value, "tunnel_port", translate("旧版隧道端口"))
+local tunnel_port = w:taboption("tunnel", Value, "tunnel_port", translate("Legacy Tunnel Port"))
 tunnel_port.placeholder = "29873"
 tunnel_port.rmempty = true
-tunnel_port.description = translate("仅保留兼容；不能与上方隧道监听地址同时填写")
-tunnel_port.validate = validate_uint_range(0, 65535, "隧道端口必须为 0~65535 的整数")
+tunnel_port.description = translate("Kept for compatibility only; cannot be set together with the tunnel listen address above")
+tunnel_port.validate = validate_uint_range(0, 65535, "Tunnel port must be an integer from 0~65535")
 
-local input_rules = w:taboption("forward", DynamicList, "input", translate("入栈监听网段"))
+local input_rules = w:taboption("forward", DynamicList, "input", translate("Inbound Listen Subnet"))
 input_rules.placeholder = "192.168.1.0/24,10.26.0.2"
-input_rules.description = translate("点对网：将指定网段的流量发送到目标节点，每项格式 CIDR,目标虚拟IP")
+input_rules.description = translate("Point-to-network: send traffic for the specified subnet to the target node; each item is CIDR,target virtual IP")
 bind_dynamiclist(input_rules)
 input_rules.validate = validate_dynamic_items(validate_input_rule_item)
 
-local output_rules = w:taboption("forward", DynamicList, "output", translate("出栈允许网段"))
+local output_rules = w:taboption("forward", DynamicList, "output", translate("Outbound Allowed Subnets"))
 output_rules.placeholder = "0.0.0.0/0"
-output_rules.description = translate("点对网：允许指定网段的转发，每项为 CIDR")
+output_rules.description = translate("Point-to-network: allow forwarding for the specified subnets; each item is a CIDR")
 bind_dynamiclist(output_rules)
 output_rules.validate = validate_dynamic_items(validate_cidr)
 
-local subnet_mapping = w:taboption("forward", DynamicList, "subnet_mapping", translate("出栈网段映射"))
+local subnet_mapping = w:taboption("forward", DynamicList, "subnet_mapping", translate("Outbound Subnet Mapping"))
 subnet_mapping.placeholder = "192.168.2.0/24,192.168.1.0/24"
-subnet_mapping.description = translate("将访问端使用的映射网段转换为真实网段，两侧掩码必须相同")
+subnet_mapping.description = translate("Translate the mapped subnet used by clients into the real subnet; both masks must be the same")
 bind_dynamiclist(subnet_mapping)
 subnet_mapping.validate = validate_subnet_mapping
 
-local port_mapping = w:taboption("forward", DynamicList, "port_mapping", translate("端口映射"))
+local port_mapping = w:taboption("forward", DynamicList, "port_mapping", translate("Port Mapping"))
 port_mapping.placeholder = "tcp://0.0.0.0:81-10.0.0.2-10.0.0.2:80"
-port_mapping.description = translate("格式：协议://本地监听地址-目标虚拟IP-目标映射地址")
+port_mapping.description = translate("Format: protocol://local listen address-target virtual IP-target mapped address")
 bind_dynamiclist(port_mapping)
 port_mapping.validate = validate_dynamic_items(validate_port_mapping_item)
 
-add_flag("forward", "allow_mapping", "允许作为端口映射出口", "开启后虚拟网其他设备可使用本设备当跳板访问其他网络")
+add_flag("forward", "allow_mapping", translate("Allow as port mapping exit"), "When enabled, other devices in the virtual network can use this device as a jump host to access other networks")
 
-local vnt2_forward = w:taboption("forward", MultiValue, "vnt2_forward", translate("防火墙转发方向"))
+local vnt2_forward = w:taboption("forward", MultiValue, "vnt2_forward", translate("Firewall Forwarding Direction"))
 vnt2_forward:value("vnt2fwlan", translate("VNT2 -> LAN"))
 vnt2_forward:value("vnt2fwwan", translate("VNT2 -> WAN"))
 vnt2_forward:value("lanfwvnt2", translate("LAN -> VNT2"))
 vnt2_forward:value("wanfwvnt2", translate("WAN -> VNT2"))
-vnt2_forward.description = translate("VNT2 与 LAN/WAN 之间允许的转发方向；未选择的方向不自动放行")
+vnt2_forward.description = translate("Allowed forwarding directions between VNT2 and LAN/WAN; unselected directions are not automatically allowed")
 bind_list_option(vnt2_forward)
 -- MultiValue.validate joins the selection into one delimiter-separated string,
 -- which bind_list_option would store as a single list item containing spaces.
@@ -1207,32 +1198,32 @@ vnt2_forward.validate = function(self, value)
 	return selected
 end
 
-local password = w:taboption("security", Value, "password", translate("加密密码"))
+local password = w:taboption("security", Value, "password", translate("Encryption Password"))
 password.password = true
 password.rmempty = true
-password.description = translate("虚拟网数据加密密码；同一虚拟网内所有设备必须一致")
+password.description = translate("Encryption password for virtual network data; all devices in the same virtual network must use the same one")
 
-local cert_mode = w:taboption("security", Value, "cert_mode", translate("证书校验模式"))
+local cert_mode = w:taboption("security", Value, "cert_mode", translate("Certificate Verification Mode"))
 cert_mode.placeholder = "skip"
 cert_mode.rmempty = true
-cert_mode.description = translate("skip（默认，跳过验证）、standard（系统证书验证）或 finger:服务端证书指纹")
+cert_mode.description = translate("skip (default, skip verification), standard (system certificate verification) or finger:server certificate fingerprint")
 cert_mode.validate = validate_cert_mode
 
-local udp_stun = w:taboption("security", DynamicList, "udp_stun", translate("UDP STUN 地址"))
+local udp_stun = w:taboption("security", DynamicList, "udp_stun", translate("UDP STUN Address"))
 udp_stun.placeholder = "stun.chat.bilibili.com"
-udp_stun.description = translate("用于 UDP 打洞；不填写使用默认 STUN，未带端口时默认 3478")
+udp_stun.description = translate("Used for UDP punching; leave empty to use the default STUN, port defaults to 3478 when omitted")
 bind_dynamiclist(udp_stun)
 udp_stun.validate = validate_dynamic_items(validate_stun_item)
 
-local tcp_stun = w:taboption("security", DynamicList, "tcp_stun", translate("TCP STUN 地址"))
+local tcp_stun = w:taboption("security", DynamicList, "tcp_stun", translate("TCP STUN Address"))
 tcp_stun.placeholder = "stun.nextcloud.com:443"
-tcp_stun.description = translate("用于 TCP 打洞；不填写使用默认 STUN，未带端口时默认 3478")
+tcp_stun.description = translate("Used for TCP punching; leave empty to use the default STUN, port defaults to 3478 when omitted")
 bind_dynamiclist(tcp_stun)
 tcp_stun.validate = validate_dynamic_items(validate_stun_item)
 
-local event_script = w:taboption("security", Value, "event_script", translate("事件脚本"))
+local event_script = w:taboption("security", Value, "event_script", translate("Event Script"))
 event_script.rmempty = true
-event_script.description = translate("网卡创建成功、掉线、重连成功、IP 变化时以参数方式调用的脚本路径/命令，可选")
+event_script.description = translate("Path/command of a script invoked with arguments on NIC creation, disconnect, successful reconnect or IP change; optional")
 
 local toml_edit = w:taboption("edit", DummyValue, "_toml_edit")
 toml_edit.rawhtml = true
@@ -1293,10 +1284,9 @@ m.on_after_save = function()
 					else
 						m.uci:set("vnt2", save_sid, key, tostring(before))
 					end
-					restored[#restored + 1] = key
-						.. "(" .. #normalized_list_values(before) .. " 项)"
+					restored[#restored + 1] = string.format(translate("%s(%d items)"), key, #normalized_list_values(before))
 				else
-					changed[#changed + 1] = key .. " 已清空"
+					changed[#changed + 1] = string.format(translate("%s was cleared"), key)
 				end
 			else
 				local was = audit_value(key, before)
@@ -1310,8 +1300,7 @@ m.on_after_save = function()
 
 	if #restored > 0 then
 		table.sort(restored)
-		config_audit("保存审计：已恢复被清空的 " .. table.concat(restored, "、")
-			.. "（本次请求未提交清空）")
+		config_audit(string.format(translate("Save audit: restored cleared %s (not cleared by this request)"), table.concat(restored, ", ")))
 		-- The restores above were written after Map.parse had already taken its
 		-- UCI savepoint (uci:save runs before on_after_save). LuCI's deferred
 		-- apply commits from that savepoint, not from the live cursor, so the
@@ -1321,7 +1310,7 @@ m.on_after_save = function()
 	end
 	if #changed > 0 then
 		table.sort(changed)
-		config_audit("保存审计：变更 " .. table.concat(changed, "；"))
+		config_audit(string.format(translate("Save audit: changes %s"), table.concat(changed, "; ")))
 	end
 end
 
@@ -1344,7 +1333,7 @@ m.on_parse = function()
 	-- The editor textarea posts with every form save, so its presence marks a
 	-- real POST (page views never carry it). Log the build once per save.
 	if http.formvalue("_toml_editor_text") ~= nil then
-		config_audit("表单保存开始（build=" .. FORM_BUILD .. "）")
+		config_audit(string.format(translate("Form save started (build=%s)"), FORM_BUILD))
 	end
 
 	local content = http.formvalue("_toml_editor_text")
@@ -1369,7 +1358,7 @@ m.on_parse = function()
 	-- calls form.submit() directly and that does NOT dispatch a submit event,
 	-- so the capture-phase syncDirty() may be missed. The original purpose of
 	-- the flag was to avoid overwriting stored config with a runtime snapshot
-	-- loaded by "重新加载". We achieve the same protection server-side by
+	-- loaded by "Reload". We achieve the same protection server-side by
 	-- comparing the posted text against the current runtime snapshot.
 	local snapshot = ""
 	local stat = fs.stat("/tmp/vnt2cli.toml")
@@ -1377,19 +1366,19 @@ m.on_parse = function()
 		snapshot = textutil.sanitize_text(fs.readfile("/tmp/vnt2cli.toml") or "")
 	end
 	if snapshot ~= "" and textutil.text_fingerprint(content) == textutil.text_fingerprint(snapshot) then
-		config_audit("编辑配置随表单保存：文本与运行时快照一致（未编辑），未写入")
+		config_audit(translate("Edit config saved with form: text matches the runtime snapshot (not edited); not written"))
 		return
 	end
 
 	local values, err = textutil.toml_parse_config(content)
 	if not values then
-		config_audit("编辑配置随表单保存：解析失败（" .. tostring(err) .. "），文本未写入")
+		config_audit(string.format(translate("Edit config saved with form: parse failed (%s); text not written"), tostring(err)))
 		return
 	end
 
 	local ok, applied, changed_keys = textutil.toml_apply_to_uci(m.uci, values, false)
 	if not ok then
-		config_audit("编辑配置随表单保存失败：" .. tostring(applied))
+		config_audit(string.format(translate("Edit config save with form failed: %s"), tostring(applied)))
 		return
 	end
 	if type(changed_keys) == "table" then
@@ -1398,10 +1387,9 @@ m.on_parse = function()
 		end
 	end
 	if applied > 0 then
-		config_audit("编辑配置随表单保存：部分合并 " .. tostring(applied)
-			.. " 个键（其余保持不变）")
+		config_audit(string.format(translate("Edit config saved with form: merged %d keys (others unchanged)"), applied))
 	else
-		config_audit("编辑配置随表单保存：文本无实际变化，未写入")
+		config_audit(translate("Edit config saved with form: text had no actual changes; not written"))
 	end
 end
 

@@ -68,8 +68,8 @@ local log_content = read_runtime_log()
 
 <fieldset class="cbi-section" id="_runtime_log_fieldset">
 	<div class="vnt2-log-toolbar">
-		<label><input type="checkbox" id="runtime_log_auto_refresh" checked="checked" /> <%:自动刷新%></label>
-		<input class="cbi-button cbi-input-remove" type="button" onclick="clearRuntimeLog()" value="<%:清除日志%>" />
+		<label><input type="checkbox" id="runtime_log_auto_refresh" checked="checked" /> <%:Auto refresh%></label>
+		<input class="cbi-button cbi-input-remove" type="button" onclick="clearRuntimeLog()" value="<%:Clear log%>" />
 	</div>
 	<textarea id="runtime_log_textarea" class="cbi-input-textarea" data-update="change" rows="24" wrap="off" readonly="readonly"><%=log_content%></textarea>
 </fieldset>

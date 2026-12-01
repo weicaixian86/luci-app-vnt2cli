@@ -1,6 +1,7 @@
 # Normalize repository text to LF in the Linux build environment.
 * text=auto eol=lf
 
+*.lmo binary
 *.sh text eol=lf
 *.lua text eol=lf
 *.htm text eol=lf

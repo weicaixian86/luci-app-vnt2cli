@@ -23,9 +23,9 @@ function index()
 	end
 
 	entry({ "admin", "vpn", "vnt2" }, alias("admin", "vpn", "vnt2", "config"), _("VNT2"), 45).dependent = true
-	entry({ "admin", "vpn", "vnt2", "config" }, cbi("vnt2"), _("插件设置"), 10).leaf = true
-	entry({ "admin", "vpn", "vnt2", "info" }, cbi("vnt2_status"), _("运行信息"), 20).leaf = true
-	entry({ "admin", "vpn", "vnt2", "runtime_log" }, cbi("vnt2_runtime_log"), _("运行日志"), 30).leaf = true
+	entry({ "admin", "vpn", "vnt2", "config" }, cbi("vnt2"), _("Plugin Settings"), 10).leaf = true
+	entry({ "admin", "vpn", "vnt2", "info" }, cbi("vnt2_status"), _("Runtime Info"), 20).leaf = true
+	entry({ "admin", "vpn", "vnt2", "runtime_log" }, cbi("vnt2_runtime_log"), _("Runtime Log"), 30).leaf = true
 
 	entry({ "admin", "vpn", "vnt2", "status" }, call("act_status")).leaf = true
 	entry({ "admin", "vpn", "vnt2", "ctrl_query" }, call("act_ctrl_query")).leaf = true
@@ -368,7 +368,7 @@ end
 local function query_ctrl(subcommand)
 	local bin = get_ctrl_bin()
 	if not file_exists(bin) then
-		return nil, "vnt2_ctrl 不可用"
+		return nil, translate("vnt2_ctrl is unavailable")
 	end
 
 	local port = get_ctrl_port()
@@ -381,7 +381,7 @@ local function query_ctrl(subcommand)
 
 	local out = sys.exec(cmd)
 	if out == nil or out == "" then
-		return nil, "查询失败或超时，客户端可能尚未就绪"
+		return nil, translate("Query failed or timed out; the client may not be ready yet")
 	end
 
 	return textutil.sanitize_text(out)
@@ -489,15 +489,15 @@ function act_status()
 		e.cli_start_error = get_cli_start_error()
 	end
 	if not e.ctrl_available then
-		e.ctrl_error = "vnt2_ctrl 不可用"
+		e.ctrl_error = translate("vnt2_ctrl is unavailable")
 	elseif not e.cli_running then
-		e.ctrl_error = "客户端未运行"
+		e.ctrl_error = translate("The client is not running")
 	else
 		local info, err = query_ctrl("info")
 		if info then
 			e.ctrl_info = parse_ctrl_info(info)
 		else
-			e.ctrl_error = err or "查询失败"
+			e.ctrl_error = err or translate("Query failed")
 		end
 	end
 
@@ -509,20 +509,20 @@ function act_ctrl_query()
 	local e = { ok = false, text = "", error = "" }
 
 	if what ~= "ips" and what ~= "clients" and what ~= "route" then
-		e.error = "无效的查询类型"
+		e.error = translate("Invalid query type")
 		json_write(e)
 		return
 	end
 
 	if not file_exists(get_ctrl_bin()) then
-		e.error = "vnt2_ctrl 不可用"
+		e.error = translate("vnt2_ctrl is unavailable")
 		json_write(e)
 		return
 	end
 
 	local text, err = query_ctrl(what)
 	if not text then
-		e.error = err or "查询失败"
+		e.error = err or translate("Query failed")
 	else
 		e.ok = true
 		-- vnt2_ctrl emits timestamps in UTC (vnt-ipc ts_to_string). The clients
@@ -554,7 +554,7 @@ end
 -- binary's captured stderr (panics/early errors) and, as a fallback, the ERROR
 -- lines in its structured log. Only consulted when the client is not running.
 -- Messages are run through translate_log_message so binary error keywords map
--- to the responsible setting (e.g. invalid IP -> 虚拟IP/网段设置).
+-- to the responsible setting (e.g. invalid IP -> Device and NIC -> Fixed Virtual IP).
 local function get_cli_start_error()
 	local tail = textutil.read_log_file(CLI_STDERR_LOG, 30) or ""
 	tail = tail:gsub("(%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d)", utc_str_to_local)
@@ -613,7 +613,7 @@ function clear_runtime_log()
 end
 
 
--- ---------- 编辑配置：UCI <-> TOML 文本往返 ----------
+-- ---------- Edit config: UCI <-> TOML text round trip ----------
 -- The TOML serialization, parsing and merge helpers live in vnt2_text so the
 -- settings model can run the very same partial merge when the edit-config tab
 -- is saved together with the form.
@@ -670,7 +670,7 @@ function act_toml_save()
 	content = tostring(content or ""):gsub("%z", "")
 
 	if trim(content) == "" then
-		json_write({ ok = false, error = "配置内容不能为空" })
+		json_write({ ok = false, error = translate("Configuration content cannot be empty") })
 		return
 	end
 
@@ -689,19 +689,19 @@ function act_toml_save()
 	local restart_queued = false
 	local hint
 	if applied_or_err == 0 then
-		hint = "配置未发生变化，无需重启。"
+		hint = translate("Configuration unchanged; no restart needed.")
 	else
-		config_audit("编辑配置保存：部分合并 " .. tostring(applied_or_err) .. " 个键（其余保持不变）")
+		config_audit(string.format(translate("Edit config save: merged %d keys (others unchanged)"), applied_or_err))
 		restart_queued = queue_restart()
-		hint = "已保存：部分合并 " .. tostring(applied_or_err) .. " 个键，其余键保持不变。"
+		hint = string.format(translate("Saved: merged %d keys; the rest remain unchanged."), applied_or_err)
 		if restart_queued then
-			hint = hint .. "后台将重启客户端使配置生效。"
+			hint = hint .. translate("The client will be restarted in the background to apply the configuration.")
 		else
-			hint = hint .. "排队重启失败，请手动重启客户端。"
+			hint = hint .. translate("Failed to queue a restart; please restart the client manually.")
 		end
 	end
 	if #unknown > 0 then
-		hint = hint .. "已忽略未知字段：" .. table.concat(unknown, "、") .. "。"
+		hint = hint .. string.format(translate("Ignored unknown fields: %s."), table.concat(unknown, ", "))
 	end
 
 	json_write({ ok = true, hint = hint })

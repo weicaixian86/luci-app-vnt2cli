@@ -36,8 +36,8 @@ if [ -z "$${IPKG_INSTROOT}" ] && [ -x /etc/init.d/vnt2 ] ; then
   fi
 fi
 if [ -f /etc/config/vnt2 ] ; then
-  echo "备份vnt2配置文件 /etc/config/vnt2 到 /tmp/vnt2_backup"
-  echo "不重启设备前重新安装 luci-app-vnt2cli 可保留原配置"
+  echo "Backing up vnt2 config /etc/config/vnt2 to /tmp/vnt2_backup"
+  echo "Reinstall luci-app-vnt2cli before rebooting to keep the current config"
   mv -f /etc/config/vnt2 /tmp/vnt2_backup
 fi
 endef
@@ -66,9 +66,9 @@ chmod 0755 \
   "$${IPKG_INSTROOT}/usr/libexec/vnt2/upload-worker" \
   "$${IPKG_INSTROOT}/usr/bin/upx" >/dev/null 2>&1
 if [ -f /tmp/vnt2_backup ] ; then
-  echo "发现 vnt2 备份配置文件 /tmp/vnt2_backup，开始恢复到 /etc/config/vnt2"
+  echo "Found vnt2 config backup /tmp/vnt2_backup, restoring it to /etc/config/vnt2"
   mv -f /tmp/vnt2_backup /etc/config/vnt2
-  echo "请前往 VPN -> VNT2 页面按需重启服务"
+  echo "Open VPN -> VNT2 and restart the service if needed"
 fi
 if [ -z "$${IPKG_INSTROOT}" ] ; then
   /etc/init.d/vnt2 enable >/dev/null 2>&1
@@ -78,6 +78,13 @@ if [ -z "$${IPKG_INSTROOT}" ] ; then
   /etc/init.d/vnt2-worker restart >/dev/null 2>&1
   /etc/init.d/vnt2 schedule_restart >/dev/null 2>&1
 fi
+endef
+
+define Build/Prepare/luci-app-vnt2cli
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)/root/usr/lib/lua/luci/i18n
+	if [ -x "$(STAGING_DIR_HOST)/bin/po2lmo" ]; then \
+		$(STAGING_DIR_HOST)/bin/po2lmo $(CURDIR)/po/zh-cn/vnt2cli.po $(PKG_BUILD_DIR)/root/usr/lib/lua/luci/i18n/vnt2cli.zh-cn.lmo; \
+	fi
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk

@@ -1,5 +1,5 @@
-local f = SimpleForm("vnt2", translate("运行日志"))
-f.description = translate("实时查看运行、下载与安装日志")
+local f = SimpleForm("vnt2", translate("Runtime Log"))
+f.description = translate("View runtime, download and install logs in real time")
 f.reset = false
 f.submit = false
 f:append(Template("vnt2/vnt2_runtime_log"))
