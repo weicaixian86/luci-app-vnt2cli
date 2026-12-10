@@ -1,9 +1,14 @@
 <style type="text/css">
-/* luci-compat form layout for this page, matching the classic LuCI look:
-   right-aligned labels in a fixed-width column, every control starting on
-   the same vertical line, scalar widgets sharing one uniform width. */
-#maincontent .cbi-value {
-	display: flex !important;
+/* luci-compat form layout for this page: wide screens keep the classic
+   right-aligned label column and uniform control widths; narrow screens stack
+   the label above the field. Hidden fields must stay hidden. */
+#maincontent .cbi-value.hidden,
+#maincontent .cbi-value[hidden] {
+	display: none !important;
+}
+#maincontent .cbi-value:not(.hidden):not([hidden]) {
+	display: flex;
+	flex-wrap: nowrap;
 	align-items: flex-start;
 	gap: 8px;
 }
@@ -31,5 +36,78 @@
 	width: 100%;
 	max-width: 340px;
 	box-sizing: border-box;
+}
+#maincontent .vnt2-upload-row {
+	display: flex;
+	flex: 1 1 100%;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+}
+#maincontent .vnt2-upload-label {
+	flex: 0 0 200px;
+	width: 200px;
+	max-width: 200px;
+	box-sizing: border-box;
+	text-align: right;
+	padding: 2px 14px 0 0;
+	word-break: break-word;
+}
+#maincontent .vnt2-upload-field {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+#maincontent .vnt2-upload-file {
+	flex: 1 1 240px;
+	width: auto;
+	max-width: 400px;
+	min-width: 0;
+	box-sizing: border-box;
+}
+@media screen and (max-width: 600px) {
+	#maincontent .cbi-value:not(.hidden):not([hidden]) {
+		display: block;
+	}
+	#maincontent .cbi-value > .cbi-value-title {
+		flex: none;
+		width: auto !important;
+		max-width: none;
+		text-align: left;
+		padding: 0 0 4px;
+	}
+	#maincontent .cbi-value > .cbi-value-field {
+		width: 100% !important;
+	}
+	#maincontent .cbi-value > .cbi-value-field .cbi-input-text,
+	#maincontent .cbi-value > .cbi-value-field .cbi-input-select {
+		max-width: none;
+	}
+	#maincontent .vnt2-upload-row {
+		display: block;
+	}
+	#maincontent .vnt2-upload-label {
+		display: block;
+		width: auto;
+		max-width: none;
+		text-align: left;
+		font-weight: bold;
+		padding: 0 0 4px;
+	}
+	#maincontent .vnt2-upload-field {
+		display: flex;
+	}
+	#maincontent .vnt2-upload-file {
+		flex: 1 1 100%;
+		width: 100%;
+		max-width: none;
+	}
+	#maincontent .vnt2-upload-field .cbi-button {
+		flex: 1 1 100%;
+		width: 100%;
+	}
 }
 </style>

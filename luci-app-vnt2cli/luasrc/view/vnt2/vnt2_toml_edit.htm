@@ -23,7 +23,7 @@ local msg_save_failed = translate("Failed to save")
 	}
 	.vnt2-toml-note {
 		font-size: 12px;
-		color: #888;
+		color: var(--text-color-low, #888);
 	}
 	#vnt2_toml_editor {
 		width: 100%;
@@ -41,10 +41,10 @@ local msg_save_failed = translate("Failed to save")
 		min-height: 18px;
 	}
 	.vnt2-toml-msg.ok {
-		color: #19a15f;
+		color: var(--success-color-high, #19a15f);
 	}
 	.vnt2-toml-msg.err {
-		color: #d9534f;
+		color: var(--error-color-high, #d9534f);
 	}
 </style>
 

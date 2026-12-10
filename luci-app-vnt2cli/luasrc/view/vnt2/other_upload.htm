@@ -1,5 +1,9 @@
 <%+cbi/valueheader%>
-	<label class="cbi-value" style="display:inline-block; width: 130px" for="ulfile"><%:Upload program:%></label>
-	<input class="cbi-input-file" style="width: 400px" type="file" id="ulfile" name="ulfile" />
-	<input type="submit" class="cbi-button cbi-input-apply" name="upload" value="<%:Upload%>" />
+	<div class="vnt2-upload-row">
+		<label class="vnt2-upload-label" for="ulfile"><%:Upload program:%></label>
+		<div class="vnt2-upload-field">
+			<input class="cbi-input-file vnt2-upload-file" type="file" id="ulfile" name="ulfile" />
+			<input type="submit" class="cbi-button cbi-input-apply" name="upload" value="<%:Upload%>" />
+		</div>
+	</div>
 <%+cbi/valuefooter%>

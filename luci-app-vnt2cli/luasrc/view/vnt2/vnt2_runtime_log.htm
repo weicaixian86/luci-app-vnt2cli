@@ -13,6 +13,7 @@ local log_content = read_runtime_log()
 <style type="text/css">
 	.vnt2-log-toolbar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 10px;
 		margin: 0 0 8px;
@@ -30,6 +31,13 @@ local log_content = read_runtime_log()
 		font-size: 12px;
 		line-height: 1.45;
 		resize: vertical;
+	}
+	@media screen and (max-width: 600px) {
+		#runtime_log_textarea {
+			min-height: 320px;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
 	}
 </style>
 

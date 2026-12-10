@@ -5,7 +5,7 @@ PENDING_FILE="${VNT2_UPLOAD_PENDING_FILE:-/etc/vnt2/upload.pending}"
 CLAIMED_FILE="${VNT2_UPLOAD_CLAIMED_FILE:-/etc/vnt2/upload.claimed}"
 UPLOAD_DIR="${VNT2_UPLOAD_DIR:-/etc/vnt2/upload}"
 DOWNLOAD_LOG="${VNT2_UPLOAD_LOG_FILE:-/tmp/vnt2-download.log}"
-VNT2_FIXED_VERSION="${VNT2_FIXED_VERSION:-2.0.11}"
+VNT2_FIXED_VERSION="${VNT2_FIXED_VERSION:-2.0.13}"
 DOWNLOAD_STATE="${VNT2_UPLOAD_STATE_FILE:-/tmp/vnt2-download-cli.state}"
 DOWNLOAD_EVENTS="${VNT2_UPLOAD_EVENTS:-/tmp/vnt2-download.events}"
 VERSION_STATE_FILE="${VNT2_VERSION_STATE_FILE:-/etc/config/vnt2-cli.version}"
@@ -264,7 +264,7 @@ binary_health_check() {
 	[ "$rc" -eq 0 ]
 }
 
-# Parse the running binary's self-reported version (e.g. "vnt2-cli 2.0.11").
+# Parse the running binary's self-reported version (e.g. "vnt2-cli 2.0.13").
 get_installed_version() {
 	local p="$1" out v
 	[ -x "$p" ] || return 1
@@ -624,6 +624,10 @@ locate_extracted_bin() {
 
 	alt_dash="$(printf '%s' "$name" | tr '_' '-')"
 	alt_under="$(printf '%s' "$name" | tr '-' '_')"
+
+	# Prefer the exact file name. v2.0.13 bundles vnt2_cli_mini next to
+	# vnt2_cli; the generic prefix fallback below must not select the mini
+	# variant as the main binary.
 	found="$(
 		find "$root" -type f \
 			\( \
@@ -632,15 +636,28 @@ locate_extracted_bin() {
 				-name "$alt_dash" -o \
 				-name "${alt_dash}.bin" -o \
 				-name "$alt_under" -o \
-				-name "${alt_under}.bin" -o \
-				-name "${name}-*" -o \
-				-name "${name}_*" \
+				-name "${alt_under}.bin" \
 			\) 2>/dev/null | head -n1
 	)"
 	[ -n "$found" ] && {
 		echo "$found"
 		return 0
 	}
+
+	found="$(
+		find "$root" -type f \
+			\( \
+				-name "${name}-*" -o \
+				-name "${name}_*" \
+			\) \
+			! -name "*_mini" ! -name "*-mini" \
+			2>/dev/null | head -n1
+	)"
+	[ -n "$found" ] && {
+		echo "$found"
+		return 0
+	}
+
 	return 1
 }
 

@@ -1,5 +1,5 @@
 <%+cbi/valueheader%>
-<span style="color: red">
+<span style="color: var(--error-color-high, #d9534f)">
 <%
 	local val = self:cfgvalue(section) or self.default or ""
 	write(pcdata(val))

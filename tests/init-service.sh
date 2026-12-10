@@ -106,6 +106,12 @@ assert_contains "$UW" 'queue_restart' "upload queues a service restart"
 assert_contains "$UW" 'vnt2_cli_bin' "upload syncs vnt2_cli_bin UCI option"
 assert_not_contains "$UW" 'vnt2_web' "upload worker has no vnt2_web references"
 
+# --- 2.0.13 bundle variants ---
+assert_contains "$INIT" 'vnt2_cli_mini' "init documents the 2.0.13 mini variant"
+assert_contains "$INIT" '! -name "*_mini" ! -name "*-mini"' "init never falls back to a mini binary"
+assert_contains "$UW" 'vnt2_cli_mini' "upload worker documents the 2.0.13 mini variant"
+assert_contains "$UW" '! -name "*_mini" ! -name "*-mini"' "upload worker never falls back to a mini binary"
+
 echo "----------------------------------------"
 echo "checks passed: ${checks}, failures: ${failures}"
 if [ "$failures" -gt 0 ]; then

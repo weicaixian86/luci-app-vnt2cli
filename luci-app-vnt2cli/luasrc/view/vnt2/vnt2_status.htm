@@ -37,6 +37,7 @@ local msg_query_failed = translate("Query failed")
 		line-height: 1.5;
 		color: #fff;
 		text-align: center;
+		white-space: nowrap;
 		margin-left: 8px;
 		vertical-align: middle;
 	}
@@ -64,12 +65,14 @@ local msg_query_failed = translate("Query failed")
 		padding: 2px 0;
 		border-bottom: 1px dashed var(--border-color-low, var(--border-color-medium, #ececec));
 		vertical-align: top;
-		word-break: break-all;
+		word-break: normal;
+		overflow-wrap: break-word;
+		overflow-wrap: anywhere;
 		background: transparent !important;
 		box-shadow: none !important;
 	}
 	.vnt2-card td:first-child {
-		width: 104px;
+		width: 140px;
 		color: var(--text-color-low, var(--text-color, #666));
 		padding-right: 8px;
 	}
@@ -94,6 +97,7 @@ local msg_query_failed = translate("Query failed")
 	}
 	.vnt2-log-toolbar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 10px;
 		margin: 6px 0 2px;
@@ -101,8 +105,11 @@ local msg_query_failed = translate("Query failed")
 	}
 	.vnt2-lists-hint {
 		font-size: 13px;
-		color: #888;
+		color: var(--text-color-low, #888);
 		padding: 8px 10px;
+	}
+	.vnt2-muted {
+		color: var(--text-color-low, #888);
 	}
 </style>
 
@@ -126,7 +133,7 @@ local msg_query_failed = translate("Query failed")
 	</fieldset>
 
 	<fieldset class="cbi-section vnt2-card">
-		<h3><%:Virtual network%> <span id="ctrl_state_note" style="font-size:13px; font-weight:400; color:#888;"></span></h3>
+		<h3><%:Virtual network%> <span id="ctrl_state_note" style="font-size:13px; font-weight:400; color:var(--text-color-low,#888);"></span></h3>
 		<table>
 			<tr><td><%:Server%></td><td id="ctrl_server">-</td></tr>
 			<tr><td><%:Last connection%></td><td id="ctrl_last_connected">-</td></tr>
@@ -284,7 +291,7 @@ local msg_query_failed = translate("Query failed")
 			setHtml("ctrl_public_ipv6", text(info.public_ipv6));
 		} else {
 			setHtml("ctrl_server", "-");
-			setHtml("ctrl_last_connected", data.ctrl_error ? "<span style='color:#888;'>" + escapeHtml(data.ctrl_error) + "</span>" : "-");
+			setHtml("ctrl_last_connected", data.ctrl_error ? "<span class='vnt2-muted'>" + escapeHtml(data.ctrl_error) + "</span>" : "-");
 			setHtml("ctrl_name", "-");
 			setHtml("ctrl_device_id", "-");
 			setHtml("ctrl_ip", "-");

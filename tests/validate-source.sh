@@ -265,10 +265,10 @@ for f in \
 done
 
 # ---------- fixed download policy ----------
-if grep -q 'VNT2_FIXED_REPO="vnt-dev/vnt"' "$INIT" && grep -q 'VNT2_FIXED_VERSION="2.0.11"' "$INIT"; then
+if grep -q 'VNT2_FIXED_REPO="vnt-dev/vnt"' "$INIT" && grep -q 'VNT2_FIXED_VERSION="2.0.13"' "$INIT"; then
 	ok
 else
-	fail "init script must pin the fixed repo vnt-dev/vnt and version 2.0.11"
+	fail "init script must pin the fixed repo vnt-dev/vnt and version 2.0.13"
 fi
 
 if grep -q 'releases/tags/' "$INIT" && ! grep -q 'releases?per_page\|releases/latest' "$INIT"; then
@@ -364,6 +364,37 @@ if grep -q 'TARGET_CTRL_BIN' "$UP"; then
 	ok
 else
 	fail "upload worker must install vnt2_ctrl when present in the archive"
+fi
+
+# v2.0.13 archives add vnt2_cli_mini next to vnt2_cli; exact names must win.
+if grep -qF 'vnt2_cli_mini' "$INIT" && grep -qF '! -name "*_mini" ! -name "*-mini"' "$INIT" &&
+	grep -qF 'vnt2_cli_mini' "$UP" && grep -qF '! -name "*_mini" ! -name "*-mini"' "$UP"; then
+	ok
+else
+	fail "init and upload worker must prefer vnt2_cli over the 2.0.13 vnt2_cli_mini variant"
+fi
+
+# ---------- responsive views ----------
+FORM_CSS="${PKG_DIR}/luasrc/view/vnt2/vnt2_form_css.htm"
+UPLOAD_VIEW="${PKG_DIR}/luasrc/view/vnt2/other_upload.htm"
+LOG_VIEW="${PKG_DIR}/luasrc/view/vnt2/vnt2_runtime_log.htm"
+if grep -qF '@media screen and (max-width: 600px)' "$FORM_CSS" &&
+	grep -qF '#maincontent .cbi-value.hidden' "$FORM_CSS"; then
+	ok
+else
+	fail "form css must stack on narrow screens and keep hidden values hidden"
+fi
+
+if grep -qF 'vnt2-upload-row' "$UPLOAD_VIEW" && ! grep -qF 'width: 400px' "$UPLOAD_VIEW"; then
+	ok
+else
+	fail "upload row must be responsive and must not use a fixed 400px input"
+fi
+
+if grep -qF 'white-space: pre-wrap' "$LOG_VIEW"; then
+	ok
+else
+	fail "runtime log must wrap long lines on narrow screens"
 fi
 
 # ---------- keep.d ----------
