@@ -24,8 +24,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: OpenWrt 24.10.0 IPK
-            sdk_url: https://downloads.openwrt.org/releases/24.10.0/targets/x86/64/openwrt-sdk-24.10.0-x86-64_gcc-13.3.0_musl.Linux-x86_64.tar.zst
+          # 24.10.8 includes the upstream prereq fix for uutils coreutils
+          # (Ubuntu 26.04 runners); 24.10.0 only accepted GNU install.
+          - name: OpenWrt 24.10.8 IPK
+            sdk_url: https://downloads.openwrt.org/releases/24.10.8/targets/x86/64/openwrt-sdk-24.10.8-x86-64_gcc-13.3.0_musl.Linux-x86_64.tar.zst
             output: ipk
           - name: OpenWrt 25.12.0 APK
             sdk_url: https://downloads.openwrt.org/releases/25.12.0/targets/x86/64/openwrt-sdk-25.12.0-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
@@ -37,7 +39,8 @@ jobs:
       - name: Install check tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y lua5.1 zstd
+          sudo apt-get install -y lua5.1 zstd coreutils
+          install --version | head -n1 || true
 
       - name: Locate package source directory
         id: pkgdir
