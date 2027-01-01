@@ -35,17 +35,17 @@ local msg_query_failed = translate("Query failed")
 		font-size: 14px;
 		font-weight: 400;
 		line-height: 1.5;
-		color: #fff;
+		color: var(--on-success-color, var(--on-primary-color, #fff));
 		text-align: center;
 		white-space: nowrap;
 		margin-left: 8px;
 		vertical-align: middle;
 	}
 	.vnt2-on {
-		background: #19a15f;
+		background: var(--success-color-high, #19a15f);
 	}
 	.vnt2-off {
-		background: #d9534f;
+		background: var(--error-color-high, #d9534f);
 	}
 	.vnt2-card table {
 		width: 100%;
@@ -73,7 +73,7 @@ local msg_query_failed = translate("Query failed")
 	}
 	.vnt2-card td:first-child {
 		width: 140px;
-		color: var(--text-color-low, var(--text-color, #666));
+		color: var(--text-color-low, var(--text-color, #5d6d7e));
 		padding-right: 8px;
 	}
 	.vnt2-card td:last-child {
@@ -105,11 +105,11 @@ local msg_query_failed = translate("Query failed")
 	}
 	.vnt2-lists-hint {
 		font-size: 13px;
-		color: var(--text-color-low, #888);
+		color: var(--text-color-low, #5d6d7e);
 		padding: 8px 10px;
 	}
 	.vnt2-muted {
-		color: var(--text-color-low, #888);
+		color: var(--text-color-low, #5d6d7e);
 	}
 </style>
 
@@ -133,7 +133,7 @@ local msg_query_failed = translate("Query failed")
 	</fieldset>
 
 	<fieldset class="cbi-section vnt2-card">
-		<h3><%:Virtual network%> <span id="ctrl_state_note" style="font-size:13px; font-weight:400; color:var(--text-color-low,#888);"></span></h3>
+		<h3><%:Virtual network%> <span id="ctrl_state_note" style="font-size:13px; font-weight:400; color:var(--text-color-low,#5d6d7e);"></span></h3>
 		<table>
 			<tr><td><%:Server%></td><td id="ctrl_server">-</td></tr>
 			<tr><td><%:Last connection%></td><td id="ctrl_last_connected">-</td></tr>
