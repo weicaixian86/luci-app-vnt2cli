@@ -290,6 +290,7 @@ export_client_config() {
 	toml_put_string "$tmp" "network_code" "$(config_get "$cfg" "network_code")"
 	toml_put_string "$tmp" "ip" "$(config_get "$cfg" "ip")"
 	toml_put_bool "$tmp" "no_punch" "$(config_get "$cfg" "no_punch")"
+	toml_put_bool "$tmp" "ecmp" "$(config_get "$cfg" "ecmp")"
 	toml_put_bool "$tmp" "no_broadcast" "$(config_get "$cfg" "no_broadcast")"
 	toml_put_bool "$tmp" "allow_ikev2" "$(config_get "$cfg" "allow_ikev2")"
 	toml_put_bool "$tmp" "allow_wireguard" "$(config_get "$cfg" "allow_wireguard")"

@@ -53,6 +53,7 @@ assert_contains "$INIT" 'client config missing network_code and subscription' "e
 assert_contains "$INIT" 'tunnel_addr and tunnel_port are mutually exclusive' "export enforces tunnel_addr/tunnel_port mutual exclusion"
 assert_contains "$INIT" 'mv -f "$tmp" "$TOML_EXPORT_FILE"' "export publishes atomically"
 assert_contains "$INIT" 'toml_put_list "$tmp" "server" "$cfg" "server"' "server list exported"
+assert_contains "$INIT" 'toml_put_bool "$tmp" "ecmp" "$(config_get "$cfg" "ecmp")"' "ecmp exported"
 assert_contains "$INIT" 'toml_put_string "$tmp" "password"' "password exported with escaping"
 assert_contains "$INIT" 'toml_escape' "toml values escaped"
 

@@ -96,6 +96,9 @@ msgstr "自动获取并应用其他在线节点上报的出口子网"
 msgid "Automatically sync outbound subnets"
 msgstr "自动同步出口子网"
 
+msgid "Balance server-relayed flows across multiple servers and fail over automatically; requires a fixed virtual IP"
+msgstr "多服务器中继按流负载分担，故障时自动切换；需要固定虚拟 IP"
+
 msgid "Basic Settings"
 msgstr "基本设置"
 
@@ -242,6 +245,9 @@ msgstr "已下载资源无效或已损坏：%1"
 
 msgid "Downloaded asset is invalid or corrupted: scope=%1 file=%2 size=%3 mirror=%4"
 msgstr "已下载资源无效或损坏：scope=%1 文件=%2 大小=%3 mirror=%4"
+
+msgid "ECMP"
+msgstr "ECMP"
 
 msgid "Edit Config"
 msgstr "编辑配置"

@@ -446,6 +446,7 @@ local TOML_EDIT_LIST_KEYS = {
 
 local TOML_EDIT_BOOL_KEYS = {
 	no_punch = true,
+	ecmp = true,
 	no_broadcast = true,
 	allow_ikev2 = true,
 	allow_wireguard = true,
@@ -464,7 +465,7 @@ local TOML_EDIT_NUM_KEYS = {
 
 local TOML_EDIT_KEY_ORDER = {
 	"subscription", "server", "peer_address", "turn", "punch_model",
-	"network_code", "ip", "no_punch", "no_broadcast", "allow_ikev2",
+	"network_code", "ip", "no_punch", "ecmp", "no_broadcast", "allow_ikev2",
 	"allow_wireguard", "rtx", "compress", "fec", "input",
 	"subnet_mapping", "output", "auto_sync_subnet", "no_nat", "device_mode",
 	"mtu", "port_mapping", "allow_mapping", "device_id", "device_name",
