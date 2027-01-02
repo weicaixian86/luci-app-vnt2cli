@@ -12,6 +12,11 @@ on:
         required: false
         type: string
         default: ""
+      prerelease:
+        description: "发布为预发布（Pre-release）"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -208,6 +213,7 @@ jobs:
           tag_name: ${{ inputs.tag }}
           name: ${{ inputs.tag }}
           body_path: release_body.md
+          prerelease: ${{ inputs.prerelease }}
           files: |
             release_artifacts/luci-app-vnt2cli-ipk/*
             release_artifacts/luci-app-vnt2cli-apk/*
