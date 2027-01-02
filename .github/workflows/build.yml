@@ -32,10 +32,12 @@ jobs:
           # 24.10.8 includes the upstream prereq fix for uutils coreutils
           # (Ubuntu 26.04 runners); 24.10.0 only accepted GNU install.
           - name: OpenWrt 24.10.8 IPK
-            sdk_url: https://downloads.openwrt.org/releases/24.10.8/targets/x86/64/openwrt-sdk-24.10.8-x86-64_gcc-13.3.0_musl.Linux-x86_64.tar.zst
+            release: 24.10.8
+            sdk_file: openwrt-sdk-24.10.8-x86-64_gcc-13.3.0_musl.Linux-x86_64.tar.zst
             output: ipk
           - name: OpenWrt 25.12.0 APK
-            sdk_url: https://downloads.openwrt.org/releases/25.12.0/targets/x86/64/openwrt-sdk-25.12.0-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+            release: 25.12.0
+            sdk_file: openwrt-sdk-25.12.0-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
             output: apk
     steps:
       - name: Checkout
@@ -96,13 +98,44 @@ jobs:
           fi
           grep -E '^PKG_(VERSION|RELEASE):=' "$pkg_dir/Makefile"
 
+      - name: Restore SDK cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sdk-${{ matrix.output }}.tar.zst
+          key: openwrt-sdk-${{ matrix.release }}-${{ matrix.sdk_file }}
+
       - name: Download and extract SDK
         run: |
           set -e
-          curl -fsSL --http1.1 --retry 5 --retry-delay 5 --retry-all-errors \
-            "${{ matrix.sdk_url }}" -o sdk.tar.zst
+          sdk_file="$RUNNER_TEMP/sdk-${{ matrix.output }}.tar.zst"
+          if [ ! -s "$sdk_file" ]; then
+            downloaded=""
+            for base in \
+              "https://downloads.openwrt.org" \
+              "https://mirror.math.princeton.edu/pub/openwrt" \
+              "https://mirrors.ustc.edu.cn/openwrt"; do
+              url="$base/releases/${{ matrix.release }}/targets/x86/64/${{ matrix.sdk_file }}"
+              echo "Downloading SDK from ${url}"
+              if curl -fL --http1.1 --connect-timeout 30 --max-time 1200 \
+                --retry 2 --retry-delay 5 --retry-all-errors \
+                --speed-limit 16384 --speed-time 60 \
+                "$url" -o "$sdk_file.part"; then
+                mv "$sdk_file.part" "$sdk_file"
+                downloaded=1
+                break
+              fi
+              rm -f "$sdk_file.part"
+              echo "::warning::SDK download failed from ${url}"
+            done
+            if [ -z "$downloaded" ]; then
+              echo "::error::all SDK mirrors failed"
+              exit 1
+            fi
+          else
+            echo "Using cached SDK ${sdk_file}"
+          fi
           mkdir -p sdk
-          tar --zstd -xf sdk.tar.zst -C sdk --strip-components=1
+          tar --zstd -xf "$sdk_file" -C sdk --strip-components=1
 
       - name: Build package
         working-directory: sdk
