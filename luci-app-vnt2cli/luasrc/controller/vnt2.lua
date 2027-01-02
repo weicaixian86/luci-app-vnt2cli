@@ -7,7 +7,7 @@ local uci = require "luci.model.uci".cursor()
 local textutil = require "luci.model.vnt2_text"
 local LOG_DISPLAY_LINES = 1000
 local VERSION_STATE_FILE = "/etc/config/vnt2-cli.version"
-local FIXED_VNT2_VERSION = "2.0.13"
+local FIXED_VNT2_VERSION = "2.0.13-ecmp"
 local CLIENT_LOG_FILE = "/tmp/logs/vnt2.log"
 local CLIENT_LOG_DIR = "/tmp/logs"
 local CLI_STDERR_LOG = "/tmp/vnt2-cli-stderr.log"
@@ -282,6 +282,21 @@ local function stat_value_matches(actual, expected)
 	return value ~= nil and string.format("%.0f", value) == expected
 end
 
+local function version_matches_target(local_tag, target_tag)
+	local local_base, local_suffix = tostring(local_tag or ""):match("^([0-9]+\.[0-9]+\.[0-9]+)(.*)$")
+	local target_base, target_suffix = tostring(target_tag or ""):match("^([0-9]+\.[0-9]+\.[0-9]+)(.*)$")
+	if not local_base or not target_base then
+		return false
+	end
+	if local_base ~= target_base then
+		return false
+	end
+	if target_suffix == "" then
+		return local_suffix == "" or local_suffix:sub(1, 1) == "-"
+	end
+	return local_suffix == target_suffix
+end
+
 local function get_local_tag(bin_path)
 	if not file_exists(bin_path) then
 		return ""
@@ -469,7 +484,7 @@ function act_status()
 	if e.cli_tag == "" then
 		e.cli_version_status = "unknown"
 		e.cli_version_match = false
-	elseif e.cli_tag == FIXED_VNT2_VERSION then
+	elseif version_matches_target(e.cli_tag, FIXED_VNT2_VERSION) then
 		e.cli_version_status = "latest"
 		e.cli_version_match = true
 	else

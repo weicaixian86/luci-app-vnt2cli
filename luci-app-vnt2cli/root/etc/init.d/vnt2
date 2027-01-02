@@ -50,8 +50,8 @@ DOWNLOAD_CACHE_BASE="/tmp/vnt2-download-cache"
 DOWNLOAD_CLI_STATE="/tmp/vnt2-download-cli.state"
 DOWNLOAD_EVENTS="/tmp/vnt2-download.events"
 VERSION_STATE_FILE="/etc/config/vnt2-cli.version"
-VNT2_FIXED_REPO="vnt-dev/vnt"
-VNT2_FIXED_VERSION="2.0.13"
+VNT2_FIXED_REPO="weicaixian86/vnt"
+VNT2_FIXED_VERSION="2.0.13-ecmp"
 GH_PROXY_PREFIX="https://gh-proxy.com/"
 DOWNLOAD_MIRROR_RETRIES=3
 RESTART_PENDING_FILE="/tmp/vnt2-restart.pending"
@@ -1491,7 +1491,7 @@ get_download_mirror_candidates() {
 	local repo="$1"
 	local mirror="$2"
 
-	[ -n "$repo" ] || repo="vnt-dev/vnt"
+	[ -n "$repo" ] || repo="weicaixian86/vnt"
 	mirror="$(normalize_download_mirror "$mirror")"
 
 	case "$mirror" in
